@@ -323,6 +323,39 @@
       0% { transform: translate(0, 0) scale(1); }
       100% { transform: translate(60px, 40px) scale(1.2); }
     }
+    .sidebar {
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+      border-radius: 14px;
+      animation: fadeSlideUp 0.7s ease-out 0.2s backwards;
+    }
+
+    .sidebar::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: conic-gradient(transparent, transparent, var(--purple), var(--purple), transparent);
+      animation: rotateGlow 4s linear infinite;
+      z-index: -2;
+    }
+
+    .sidebar::after {
+      content: '';
+      position: absolute;
+      inset: 2.5px;
+      background: var(--card);
+      border-radius: 12px;
+      z-index: -1;
+    }
+
+    .sidebar > * {
+      position: relative;
+      z-index: 1;
+    }
 
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.75);
