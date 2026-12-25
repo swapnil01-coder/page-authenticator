@@ -24,6 +24,15 @@ pool.connect((err, client, release) => {
 
 app.use(cors());
 app.use(express.json());
+
+app.use((req, res, next) => {
+  const blocked = ['/server.js', '/app.js', '/.env', '/package.json', '/package-lock.json'];
+  if (blocked.includes(req.path.toLowerCase())) {
+    return res.status(403).send('Forbidden');
+  }
+  next();
+}); 
+
 app.use(express.static(__dirname));
 
 /* ========================================== */
