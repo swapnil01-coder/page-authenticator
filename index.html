@@ -676,6 +676,8 @@
   </footer>
 
   <script>
+        const esc = s => String(s ?? '').replace(/[&<>"']/g,
+      c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
     const urlInput = document.getElementById('urlInput');
     const analyzeBtn = document.getElementById('analyzeBtn');
     const pasteBtn = document.getElementById('pasteBtn');
@@ -758,10 +760,10 @@
       resultBody.innerHTML = '';
       data.matrix.forEach(item => {
         const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${item.label}<br><small style="color:#94a3b8">${item.detail || ''}</small></td>
-          <td>${item.value}</td>
-          <td><span class="sev-${item.severity}">${severityText[item.severity] || item.severity}</span></td>
+                tr.innerHTML = `
+          <td>${esc(item.label)}<br><small style="color:#94a3b8">${esc(item.detail)}</small></td>
+          <td>${esc(item.value)}</td>
+          <td><span class="sev-${esc(item.severity)}">${esc(severityText[item.severity] || item.severity)}</span></td>
         `;
         resultBody.appendChild(tr);
       });
@@ -780,14 +782,14 @@
         const blItem = r.data.matrix.find(m => m.label.includes('Blacklist'));
 
         const tr = document.createElement('tr');
-        tr.innerHTML = `
+               tr.innerHTML = `
           <td>${idx + 1}</td>
-          <td style="max-width:220px; word-break:break-all;">${r.input}</td>
-          <td><span class="score-pill pill-${cls}">${r.data.score.value}/100</span></td>
-          <td>${r.data.score.label}</td>
-          <td>${domainAgeToggle.checked ? (ageItem ? ageItem.value : '-') : '🔒'}</td>
-          <td>${sslItem ? sslItem.value : '-'}</td>
-          <td>${blItem ? blItem.value : '-'}</td>
+          <td style="max-width:220px; word-break:break-all;">${esc(r.input)}</td>
+          <td><span class="score-pill pill-${cls}">${esc(r.data.score.value)}/100</span></td>
+          <td>${esc(r.data.score.label)}</td>
+          <td>${domainAgeToggle.checked ? esc(ageItem ? ageItem.value : '-') : '🔒'}</td>
+          <td>${esc(sslItem ? sslItem.value : '-')}</td>
+          <td>${esc(blItem ? blItem.value : '-')}</td>
         `;
         tr.addEventListener('click', () => renderDetail(r.input, r.data));
         batchBody.appendChild(tr);
@@ -810,6 +812,7 @@
       const token = localStorage.getItem('token');
       if (token) {
         localStorage.removeItem('token');
+        localStorage.removeItem('userId');
         alert('Logged out successfully!');
         location.reload();
       } else {
@@ -845,6 +848,9 @@
         const data = await res.json();
         if (!res.ok) return alert(data.error || 'Login failed');
         localStorage.setItem('token', data.token);
+
+                
+                localStorage.setItem('userId', data.userId);
         alert('Login successful!');
         location.reload();
       } catch (err) {
@@ -942,6 +948,28 @@
         renderBatch(results);
         renderDetail(results[0].input, results[0].data);
 
+                      // Save each scan to history
+        for (const r of results) {
+          const ageItem = r.data.matrix.find(m => m.label.includes('Age'));
+          const sslItem = r.data.matrix.find(m => m.label.includes('SSL'));
+          fetch('/api/history', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              input: r.input,
+              score: r.data.score.value,
+              status: r.data.score.label,
+              sslStatus: sslItem ? sslItem.value : 'Unknown',
+              domainAge: ageItem ? ageItem.value : 'Unknown'
+            })
+          }).then(res => {
+            if (!res.ok) console.error('History save failed:', res.status);
+          }).catch(err => console.error(err));
+        }
+
         const prevHistory = JSON.parse(localStorage.getItem('history') || '[]');
         const updated = [...new Set([...lines, ...prevHistory])].slice(0, 20);
         localStorage.setItem('history', JSON.stringify(updated));
@@ -982,9 +1010,36 @@
       urlInput.focus();
     });
 
-    document.getElementById('historyBtn').addEventListener('click', () => {
-      const h = JSON.parse(localStorage.getItem('history') || '[]');
-      alert(h.length ? 'Recent Searches:\n' + h.join('\n') : 'No history yet.');
+          document.getElementById('historyBtn').addEventListener('click', async () => {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        alert('Please log in first to view history.');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/history', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.error || 'Failed to load history.');
+          return;
+        }
+        if (!data.history || data.history.length === 0) {
+          alert('No history yet.');
+          return;
+        }
+
+        let msg = 'Recent Scans:\n\n';
+        data.history.forEach((h, i) => {
+          const date = new Date(h.created_at).toLocaleString();
+          msg += `${i + 1}. ${h.input}\n   Score: ${h.score}/100 | ${h.status}\n   SSL: ${h.ssl_status} | Age: ${h.domain_age}\n   ${date}\n\n`;
+        });
+        alert(msg);
+      } catch (err) {
+        alert('Failed to load history.');
+      }
     });
 
     /* === AI Chat Widget Logic === */
@@ -1008,7 +1063,7 @@
       if (!msg) return;
       aiChatInput.value = '';
 
-      aiChatMessages.innerHTML += `<div class="ai-msg-user">${msg}</div>`;
+            aiChatMessages.innerHTML += `<div class="ai-msg-user">${esc(msg)}</div>`;
       aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
 
       try {
@@ -1018,7 +1073,7 @@
           body: JSON.stringify({ message: msg })
         });
         const data = await res.json();
-        aiChatMessages.innerHTML += `<div class="ai-msg-bot">${data.reply || data.error}</div>`;
+                aiChatMessages.innerHTML += `<div class="ai-msg-bot">${esc(data.reply || data.error)}</div>`;
       } catch {
         aiChatMessages.innerHTML += `<div class="ai-msg-bot">Connection failed.</div>`;
       }

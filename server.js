@@ -122,7 +122,7 @@ app.post('/api/login', async (req, res) => {
       JWT_SECRET,
       { expiresIn: '7d' }
     );
-    res.json({ message: 'Login successful', token, username: user.username });
+    res.json({ message: 'Login successful', token, username: user.username, userId: user.id });
   } catch (err) {
     console.error('Login error:', err.message);
     res.status(500).json({ error: 'Server error' });
@@ -312,6 +312,55 @@ app.post('/api/analyze', async (req, res) => {
     raw: rawData
   });
 });
+
+
+
+
+
+// Check login token
+function auth(req, res, next) {
+  const token = (req.headers.authorization || '').split(' ')[1];
+  try {
+    req.user = jwt.verify(token, JWT_SECRET);
+    next();
+  } catch {
+    res.status(401).json({ error: 'Please log in again' });
+  }
+}
+
+// Save scan
+app.post('/api/history', auth, async (req, res) => {
+  const { input, score, status, sslStatus, domainAge } = req.body;
+  if (!input) return res.status(400).json({ error: 'Missing required fields' });
+
+  try {
+    await pool.query(
+      'INSERT INTO scans (user_id, input, score, status, ssl_status, domain_age) VALUES ($1, $2, $3, $4, $5, $6)',
+      [req.user.id, input, score, status, sslStatus, domainAge]
+    );
+    res.json({ message: 'History saved' });
+  } catch (err) {
+    console.error('History save error:', err.message);
+    res.status(500).json({ error: 'Failed to save history' });
+  }
+});
+
+// Get user history
+app.get('/api/history', auth, async (req, res) => {
+  try {
+    const result = await pool.query(
+      'SELECT id, input, score, status, ssl_status, domain_age, created_at FROM scans WHERE user_id = $1 ORDER BY created_at DESC LIMIT 50',
+      [req.user.id]
+    );
+    res.json({ history: result.rows });
+  } catch (err) {
+    console.error('History fetch error:', err.message);
+    res.status(500).json({ error: 'Failed to fetch history' });
+  }
+});
+
+
+
 
 /* ========================================== */
 /* AI Assistant API (Gemini)                  */
