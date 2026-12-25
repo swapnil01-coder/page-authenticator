@@ -81,8 +81,7 @@
       cursor: pointer; border-radius: 6px; transition: background .2s;
     }
     .sidebar ul li:hover { background: rgba(139, 92, 246, 0.15); color: #fff; }
-
-    .sidebar .tool-item { padding: 0; cursor: default; }
+    .sidebar .tool-item { padding: 0; cursor: default; list-style: none; }
     .sidebar .tool-item:hover { background: transparent; }
     .sidebar .tool-trigger {
       width: 100%; display: flex; justify-content: space-between; align-items: center;
@@ -91,14 +90,14 @@
       border-radius: 6px; transition: background .2s, color .2s; text-align: left;
     }
     .sidebar .tool-trigger:hover { background: rgba(139, 92, 246, 0.15); color: #fff; }
-    .sidebar .chev { transition: transform .2s; font-size: .8rem; color: var(--muted); }
-    .sidebar .tool-item.open .chev { transform: rotate(180deg); color: var(--accent); }
+    .sidebar .chev { transition: transform .2s; font-size: .85rem; color: var(--muted); }
+    .sidebar .tool-item.open > .tool-trigger .chev { transform: rotate(180deg); color: var(--accent); }
     .sidebar .tool-submenu {
       display: none; flex-direction: column; gap: 4px;
       padding: 4px 0 6px 12px; margin: 2px 0 6px 6px;
       border-left: 1px solid #334155;
     }
-    .sidebar .tool-item.open .tool-submenu { display: flex; }
+    .sidebar .tool-item.open > .tool-submenu { display: flex; }
     .sidebar .tool-submenu button {
       background: #0f172a; border: 1px solid #334155; color: #cbd5e1;
       padding: 6px 8px; border-radius: 6px; font-size: .8rem;
@@ -107,6 +106,20 @@
     .sidebar .tool-submenu button:hover {
       background: rgba(82, 171, 152, 0.18); color: #fff; border-color: var(--accent);
     }
+    .sidebar .sidebar-heading-trigger {
+      padding: 6px 4px;
+      border-bottom: 1px solid #334155;
+      border-radius: 0;
+      margin-bottom: 6px;
+    }
+    .sidebar .sidebar-heading-trigger h3 {
+      margin: 0; border: 0; padding: 0;
+      font-size: 1rem; color: var(--accent);
+    }
+    .sidebar .nested-tools { list-style: none; margin: 0; padding: 0; }
+    .sidebar .nested-tools .tool-submenu { margin-left: 8px; }
+
+    
 
     .panel, .score-card, .mini-card, .result-table, .raw-toggle, .detail-panel {
       background: var(--card); color: var(--text); border-radius: 14px;
@@ -574,109 +587,107 @@
     </main>
 
     <aside class="sidebar">
-      <h3>Quick Checks</h3>
       <ul>
         <li class="tool-item">
-          <button type="button" class="tool-trigger" aria-expanded="false">
-            <span>🔵 Facebook Page Check</span><span class="chev">▾</span>
+          <button type="button" class="tool-trigger sidebar-heading-trigger" aria-expanded="false">
+            <h3>Quick Checks</h3>
+            <span class="chev">▾</span>
           </button>
           <div class="tool-submenu">
-            <button type="button" data-sample="facebook.com/page1">Page Transparency Check</button>
-            <button type="button" data-sample="facebook.com/ads/library">Ads Library Check</button>
+            <ul class="nested-tools">
+              <li class="tool-item">
+                <button type="button" class="tool-trigger" aria-expanded="false">
+                  <span>🔵 Facebook Page Check</span><span class="chev">▾</span>
+                </button>
+                <div class="tool-submenu">
+                  <button type="button" data-sample="facebook.com/page1">Page Transparency Check</button>
+                  <button type="button" data-sample="facebook.com/ads/library">Ads Library Check</button>
+                </div>
+              </li>
+              <li class="tool-item">
+                <button type="button" class="tool-trigger" aria-expanded="false">
+                  <span>🟣 Instagram Profile Check</span><span class="chev">▾</span>
+                </button>
+                <div class="tool-submenu">
+                  <button type="button" data-sample="instagram.com/user1">Profile Authenticity</button>
+                  <button type="button" data-sample="instagram.com/shop_demo">Bio & Link Risk</button>
+                </div>
+              </li>
+              <li class="tool-item">
+                <button type="button" class="tool-trigger" aria-expanded="false">
+                  <span>🟢 WhatsApp Link Check</span><span class="chev">▾</span>
+                </button>
+                <div class="tool-submenu">
+                  <button type="button" data-sample="wa.me/8801712345678">wa.me Link Check</button>
+                  <button type="button" data-sample="chat.whatsapp.com/invite">Group Invite Check</button>
+                </div>
+              </li>
+              <li class="tool-item">
+                <button type="button" class="tool-trigger" aria-expanded="false">
+                  <span>📞 Phone Number Check</span><span class="chev">▾</span>
+                </button>
+                <div class="tool-submenu">
+                  <button type="button" data-sample="+8801712345678">BD Carrier Format</button>
+                  <button type="button" data-sample="+8801900000000">Spam Pattern Check</button>
+                </div>
+              </li>
+              <li class="tool-item">
+                <button type="button" class="tool-trigger" aria-expanded="false">
+                  <span>✈️ Telegram Username Check</span><span class="chev">▾</span>
+                </button>
+                <div class="tool-submenu">
+                  <button type="button" data-sample="t.me/username">Handle & Link Check</button>
+                  <button type="button" data-sample="@channel_name">Impersonation Check</button>
+                </div>
+              </li>
+              <li class="tool-item">
+                <button type="button" class="tool-trigger" aria-expanded="false">
+                  <span>📧 Email / Domain Check</span><span class="chev">▾</span>
+                </button>
+                <div class="tool-submenu">
+                  <button type="button" data-sample="support@example.com">Sender Domain Check</button>
+                  <button type="button" data-sample="mail.example.com">MX & SPF Clue</button>
+                </div>
+              </li>
+            </ul>
           </div>
         </li>
-        <li class="tool-item">
-          <button type="button" class="tool-trigger" aria-expanded="false">
-            <span>🟣 Instagram Profile Check</span><span class="chev">▾</span>
-          </button>
-          <div class="tool-submenu">
-            <button type="button" data-sample="instagram.com/user1">Profile Authenticity</button>
-            <button type="button" data-sample="instagram.com/shop_demo">Bio & Link Risk</button>
-          </div>
-        </li>
-        <li class="tool-item">
-          <button type="button" class="tool-trigger" aria-expanded="false">
-            <span>🟢 WhatsApp Link Check</span><span class="chev">▾</span>
-          </button>
-          <div class="tool-submenu">
-            <button type="button" data-sample="wa.me/8801712345678">wa.me Link Check</button>
-            <button type="button" data-sample="chat.whatsapp.com/invite">Group Invite Check</button>
-          </div>
-        </li>
-        <li class="tool-item">
-          <button type="button" class="tool-trigger" aria-expanded="false">
-            <span>📞 Phone Number Check</span><span class="chev">▾</span>
-          </button>
-          <div class="tool-submenu">
-            <button type="button" data-sample="+8801712345678">BD Carrier Format</button>
-            <button type="button" data-sample="+8801900000000">Spam Pattern Check</button>
-          </div>
-        </li>
-        <li class="tool-item">
-          <button type="button" class="tool-trigger" aria-expanded="false">
-            <span>✈️ Telegram Username Check</span><span class="chev">▾</span>
-          </button>
-          <div class="tool-submenu">
-            <button type="button" data-sample="t.me/username">Handle & Link Check</button>
-            <button type="button" data-sample="@channel_name">Impersonation Check</button>
-          </div>
-        </li>
-        <li class="tool-item">
-          <button type="button" class="tool-trigger" aria-expanded="false">
-            <span>📧 Email / Domain Check</span><span class="chev">▾</span>
-          </button>
-          <div class="tool-submenu">
-            <button type="button" data-sample="support@example.com">Sender Domain Check</button>
-            <button type="button" data-sample="mail.example.com">MX & SPF Clue</button>
-          </div>
-        </li>
-      </ul>
 
-      <h3>Popular Tools</h3>
-      <ul>
         <li class="tool-item">
-          <button type="button" class="tool-trigger" aria-expanded="false">
-            <span>Domain Age Checker</span><span class="chev">▾</span>
+          <button type="button" class="tool-trigger sidebar-heading-trigger" aria-expanded="false">
+            <h3>Popular Tools</h3>
+            <span class="chev">▾</span>
           </button>
           <div class="tool-submenu">
-            <button type="button" data-sample="example.com">WHOIS Age Lookup</button>
-            <button type="button" data-sample="new-shop.store">Fresh Domain Risk</button>
-          </div>
-        </li>
-        <li class="tool-item">
-          <button type="button" class="tool-trigger" aria-expanded="false">
-            <span>SSL Certificate Checker</span><span class="chev">▾</span>
-          </button>
-          <div class="tool-submenu">
-            <button type="button" data-sample="https://example.com">HTTPS & Issuer Check</button>
-            <button type="button" data-sample="http://example.com">Plain HTTP Warning</button>
-          </div>
-        </li>
-        <li class="tool-item">
-          <button type="button" class="tool-trigger" aria-expanded="false">
-            <span>Blacklist Lookup</span><span class="chev">▾</span>
-          </button>
-          <div class="tool-submenu">
-            <button type="button" data-sample="example.com">Phishing List Check</button>
-            <button type="button" data-sample="sub.example.com">Malware Reputation</button>
-          </div>
-        </li>
-        <li class="tool-item">
-          <button type="button" class="tool-trigger" aria-expanded="false">
-            <span>Redirect Chain Checker</span><span class="chev">▾</span>
-          </button>
-          <div class="tool-submenu">
-            <button type="button" data-sample="bit.ly/example">Shortlink Hop Trace</button>
-            <button type="button" data-sample="https://t.co/example">Final Destination</button>
-          </div>
-        </li>
-        <li class="tool-item">
-          <button type="button" class="tool-trigger" aria-expanded="false">
-            <span>HTTP Header Inspector</span><span class="chev">▾</span>
-          </button>
-          <div class="tool-submenu">
-            <button type="button" data-sample="https://example.com">CSP & HSTS Check</button>
-            <button type="button" data-sample="https://example.com">Server Banner Check</button>
+            <ul class="nested-tools">
+              <li class="tool-item">
+                <button type="button" class="tool-trigger" aria-expanded="false">
+                  <span>⏳ Domain Age Checker</span><span class="chev">▾</span>
+                </button>
+                <div class="tool-submenu">
+                  <button type="button" data-sample="facebook.com" data-tool="domain-age">WHOIS Age Lookup</button>
+                  <button type="button" data-sample="new-shop.store" data-tool="domain-age">Fresh Domain Risk</button>
+                </div>
+              </li>
+              <li class="tool-item">
+                <button type="button" class="tool-trigger" aria-expanded="false">
+                  <span>🔒 SSL Certificate Checker</span><span class="chev">▾</span>
+                </button>
+                <div class="tool-submenu">
+                  <button type="button" data-sample="https://facebook.com" data-tool="ssl">HTTPS & Issuer Check</button>
+                  <button type="button" data-sample="http://example.com" data-tool="ssl">Plain HTTP Warning</button>
+                </div>
+              </li>
+              <li class="tool-item">
+                <button type="button" class="tool-trigger" aria-expanded="false">
+                  <span>🛡️ Blacklist Lookup</span><span class="chev">▾</span>
+                </button>
+                <div class="tool-submenu">
+                  <button type="button" data-sample="instagram.com" data-tool="blacklist">Phishing List Check</button>
+                  <button type="button" data-sample="sub.example.com" data-tool="blacklist">Malware Reputation</button>
+                </div>
+              </li>
+            </ul>
           </div>
         </li>
       </ul>
