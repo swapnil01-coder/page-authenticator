@@ -873,10 +873,10 @@
             <div id="breakdownList" class="breakdown-list"></div>
           </div>
 
-          <div class="raw-toggle" style="margin-top:16px; padding:0; box-shadow:none;">
-            <h3 style="margin-bottom:8px; color:var(--muted); font-size:.95rem; font-weight:600;">Raw Data</h3>
-            <pre id="rawData"></pre>
-          </div>
+                  <div class="raw-toggle" style="margin-top:16px; padding:0; box-shadow:none;">
+          <h3 id="rawToggleBtn" style="margin-bottom:8px; color:var(--muted); font-size:.95rem; font-weight:600; cursor:pointer;">▶ Raw Data (click to view)</h3>
+          <pre id="rawData" class="hidden"></pre>
+        </div>
 
           <div class="result-actions">
             <button class="res-btn blue" id="downloadBtn">📥 Download Report</button>
@@ -1234,6 +1234,7 @@
       dashboard.classList.remove('hidden');
       dashboard.classList.add('animate-in');
       dashboard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            renderBreakdown(data);
       loadReviews(input);
     }
 
@@ -1802,6 +1803,12 @@
       `;
       list.appendChild(totalDiv);
     }
+        // Raw Data Toggle
+    document.getElementById('rawToggleBtn').addEventListener('click', function() {
+      const pre = document.getElementById('rawData');
+      pre.classList.toggle('hidden');
+      this.textContent = pre.classList.contains('hidden') ? '▶ Raw Data (click to view)' : '▼ Raw Data (click to hide)';
+    });
 </script>
 </body>
 </html>
