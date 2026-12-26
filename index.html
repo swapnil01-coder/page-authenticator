@@ -694,6 +694,34 @@
       color: #fff;
     }
 
+        /* === Mobile Navbar Layout === */
+    @media (max-width: 600px) {
+      .navbar {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 16px;
+      }
+      .nav-left {
+        flex: 1;
+      }
+      .navbar .logo {
+        font-size: 1rem;
+        letter-spacing: 0.5px;
+      }
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .menu-wrapper {
+        order: -1; /* ☰ বাটন বামে */
+      }
+      .auth-pill {
+        order: 1; /* Logout ডানে */
+      }
+    }
+
   </style>
 </head>
 
