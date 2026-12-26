@@ -640,6 +640,60 @@
       to { transform: translateX(400px); opacity: 0; }
     }
 
+        /* === Navbar Dropdown Menu === */
+    .menu-wrapper {
+      position: relative;
+    }
+    .menu-toggle-btn {
+      background: transparent;
+      border: 1px solid #475569;
+      color: #e2e8f0;
+      font-size: 1.3rem;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background .2s, transform .2s;
+    }
+    .menu-toggle-btn:hover {
+      background: #334155;
+      transform: translateY(-2px);
+    }
+    .nav-dropdown {
+      position: absolute;
+      top: 48px;
+      right: 0;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 8px 0;
+      min-width: 180px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+      opacity: 0;
+      transform: translateY(-10px) scale(0.96);
+      pointer-events: none;
+      transform-origin: top right;
+      transition: opacity .2s ease, transform .2s ease;
+      z-index: 100;
+    }
+    .nav-dropdown.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .nav-dropdown a {
+      display: block;
+      padding: 10px 18px;
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: .9rem;
+      font-weight: 500;
+      transition: background .15s, color .15s;
+    }
+    .nav-dropdown a:hover {
+      background: rgba(82, 171, 152, 0.15);
+      color: #fff;
+    }
+
   </style>
 </head>
 
@@ -648,11 +702,16 @@
     <div class="nav-left">
       <span class="logo"><span class="shield">🛡️</span> PAGE AUTHENTICATOR</span>
     </div>
-    <div class="nav-right">
-      <a href="#">Home</a>
-      <a href="#">How It Works</a>
-      <a href="#">Pricing</a>
-      <a href="https://wa.me/8801619528690" target="_blank">Contact</a>
+        <div class="nav-right">
+      <div class="menu-wrapper">
+        <button id="menuToggleBtn" class="menu-toggle-btn" aria-label="Menu">☰</button>
+        <div id="navDropdown" class="nav-dropdown">
+          <a href="#">Home</a>
+          <a href="#">How It Works</a>
+          <a href="#">Pricing</a>
+          <a href="https://wa.me/8801619528690" target="_blank">Contact</a>
+        </div>
+      </div>
       <button id="authToggleBtn" class="auth-pill">👤 Login</button>
     </div>
   </nav>
@@ -1569,6 +1628,21 @@
         setTimeout(() => toast.remove(), 300);
       }, 3000);
     }
+
+        /* === Navbar Dropdown Menu Logic === */
+    const menuToggleBtn = document.getElementById('menuToggleBtn');
+    const navDropdown = document.getElementById('navDropdown');
+
+    menuToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      navDropdown.classList.toggle('open');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.menu-wrapper')) {
+        navDropdown.classList.remove('open');
+      }
+    });
 </script>
 </body>
 </html>
