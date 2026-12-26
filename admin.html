@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Dashboard — Page Authenticator</title>
+<style>
+  body { font-family: 'Inter', sans-serif; background: #0f172a; color: #fff; padding: 30px; }
+  h1 { margin-bottom: 20px; color: #52ab98; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 30px; }
+  .card { background: #1e293b; padding: 20px; border-radius: 12px; text-align: center; }
+  .card h2 { font-size: 2rem; color: #52ab98; }
+  .card p { color: #94a3b8; font-size: .9rem; }
+  table { width: 100%; border-collapse: collapse; background: #1e293b; border-radius: 12px; overflow: hidden; }
+  th, td { padding: 12px; text-align: left; border-bottom: 1px solid #334155; font-size: .9rem; }
+  th { background: #0b132b; color: #94a3b8; }
+  .high { color: #ef4444; font-weight: 700; }
+  .safe { color: #22c55e; font-weight: 700; }
+</style>
+</head>
+<body>
+<h1>📊 Admin Dashboard</h1>
+
+<div class="grid">
+  <div class="card"><h2 id="totalUsers">-</h2><p>Total Users</p></div>
+  <div class="card"><h2 id="totalScans">-</h2><p>Total Scans</p></div>
+  <div class="card"><h2 id="highRisk">-</h2><p>High Risk</p></div>
+  <div class="card"><h2 id="safe">-</h2><p>Safe</p></div>
+</div>
+
+<h2>Recent Scans</h2>
+<table>
+  <thead><tr><th>Input</th><th>Score</th><th>Status</th><th>Time</th></tr></thead>
+  <tbody id="recentBody"></tbody>
+</table>
+
+<script>
+fetch('/api/admin/stats')
+  .then(r => r.json())
+  .then(data => {
+    document.getElementById('totalUsers').textContent = data.totalUsers;
+    document.getElementById('totalScans').textContent = data.totalScans;
+    document.getElementById('highRisk').textContent = data.highRisk;
+    document.getElementById('safe').textContent = data.safe;
+
+    document.getElementById('recentBody').innerHTML = data.recent.map(r => `
+      <tr>
+        <td>${r.input}</td>
+        <td>${r.score}/100</td>
+        <td class="${r.status === 'High Risk' ? 'high' : 'safe'}">${r.status}</td>
+        <td>${new Date(r.created_at).toLocaleString()}</td>
+      </tr>
+    `).join('');
+  });
+</script>
+</body>
+</html>

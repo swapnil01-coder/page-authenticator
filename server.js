@@ -473,6 +473,32 @@ app.post('/api/ai-chat', async (req, res) => {
 });
 
 /* ========================================== */
+/* Admin Stats API                            */
+/* ========================================== */
+app.get('/api/admin/stats', async (req, res) => {
+  try {
+    const users = await pool.query('SELECT COUNT(*) FROM users');
+    const scans = await pool.query('SELECT COUNT(*) FROM scans');
+    const highRisk = await pool.query("SELECT COUNT(*) FROM scans WHERE status = 'High Risk'");
+    const safe = await pool.query("SELECT COUNT(*) FROM scans WHERE status = 'Safe'");
+
+    const recent = await pool.query(
+      'SELECT input, score, status, created_at FROM scans ORDER BY created_at DESC LIMIT 10'
+    );
+
+    res.json({
+      totalUsers: parseInt(users.rows[0].count),
+      totalScans: parseInt(scans.rows[0].count),
+      highRisk: parseInt(highRisk.rows[0].count),
+      safe: parseInt(safe.rows[0].count),
+      recent: recent.rows
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/* ========================================== */
 /* Server Start                               */
 /* ========================================== */
 app.listen(PORT, '0.0.0.0', () => {
