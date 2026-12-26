@@ -722,6 +722,48 @@
       }
     }
 
+        /* === Trust Score Breakdown === */
+    .score-breakdown {
+      margin-top: 20px;
+      padding: 16px;
+      background: #0f172a;
+      border-radius: 10px;
+      border: 1px solid #334155;
+    }
+    .score-breakdown h3 {
+      font-size: 1rem;
+      color: var(--accent);
+      margin-bottom: 12px;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 6px;
+    }
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .breakdown-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: .88rem;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: #1e293b;
+    }
+    .breakdown-item .label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+    }
+    .breakdown-item .points {
+      font-weight: 700;
+    }
+    .breakdown-item.positive .points { color: #22c55e; }
+    .breakdown-item.negative .points { color: #ef4444; }
+    .breakdown-item.neutral .points { color: #94a3b8; }
+
   </style>
 </head>
 
@@ -825,6 +867,11 @@
             </thead>
             <tbody id="resultBody"></tbody>
           </table>
+                    <!-- Trust Score Breakdown -->
+          <div class="score-breakdown" id="scoreBreakdown">
+            <h3>⭐ Why this score?</h3>
+            <div id="breakdownList" class="breakdown-list"></div>
+          </div>
 
           <div class="raw-toggle" style="margin-top:16px; padding:0; box-shadow:none;">
             <h3 style="margin-bottom:8px; color:var(--muted); font-size:.95rem; font-weight:600;">Raw Data</h3>
@@ -1671,6 +1718,90 @@
         navDropdown.classList.remove('open');
       }
     });
+
+        /* === Trust Score Breakdown Logic === */
+    function renderBreakdown(data) {
+      const list = document.getElementById('breakdownList');
+      if (!list) return;
+      list.innerHTML = '';
+
+      const items = [];
+
+      // Platform check (social media)
+      const platformItem = data.matrix.find(m => m.label.includes('Platform'));
+      if (platformItem) {
+        items.push({ label: 'Verified Social Media Platform', points: '+10', type: 'positive' });
+      }
+
+      // Domain Age
+      const ageItem = data.matrix.find(m => m.label.includes('Age'));
+      if (ageItem) {
+        const ageVal = ageItem.value || '';
+        if (ageVal.includes('Years')) {
+          const years = parseFloat(ageVal);
+          if (years >= 1) items.push({ label: `Domain Age: ${ageVal}`, points: '+20', type: 'positive' });
+          else items.push({ label: `Domain Age: ${ageVal}`, points: '+5', type: 'neutral' });
+        } else if (ageVal.includes('Days')) {
+          items.push({ label: `Domain Age: ${ageVal}`, points: '-30', type: 'negative' });
+        } else {
+          items.push({ label: 'Domain Age: Unknown', points: '0', type: 'neutral' });
+        }
+      }
+
+      // SSL
+      const sslItem = data.matrix.find(m => m.label.includes('SSL'));
+      if (sslItem) {
+        if (sslItem.value === 'Valid') {
+          items.push({ label: 'SSL Certificate: Valid', points: '+10', type: 'positive' });
+        } else {
+          items.push({ label: 'SSL Certificate: Invalid/Missing', points: '-20', type: 'negative' });
+        }
+      }
+
+      // Safe Browsing / Blacklist
+      const blItem = data.matrix.find(m => m.label.includes('Blacklist') || m.label.includes('Safe Browsing'));
+      if (blItem) {
+        if (blItem.value === 'Clean') {
+          items.push({ label: 'Safe Browsing / Blacklist: Clean', points: '+10', type: 'positive' });
+        } else {
+          items.push({ label: `Safe Browsing: ${blItem.value}`, points: '-40', type: 'negative' });
+        }
+      }
+
+      // Phone number check
+      if (data.raw && data.raw.type === 'Phone Number') {
+        const numItem = data.matrix.find(m => m.label.includes('Number Format'));
+        if (numItem) {
+          if (numItem.value === 'Valid') {
+            items.push({ label: 'Phone Number Format: Valid', points: '+10', type: 'positive' });
+          } else {
+            items.push({ label: 'Phone Number Format: Invalid', points: '-30', type: 'negative' });
+          }
+        }
+      }
+
+      // Render items
+      items.forEach(it => {
+        const div = document.createElement('div');
+        div.className = `breakdown-item ${it.type}`;
+        div.innerHTML = `
+          <span class="label">${esc(it.label)}</span>
+          <span class="points">${esc(it.points)}</span>
+        `;
+        list.appendChild(div);
+      });
+
+      // Total
+      const totalDiv = document.createElement('div');
+      totalDiv.className = 'breakdown-item';
+      totalDiv.style.borderTop = '1px solid #334155';
+      totalDiv.style.marginTop = '6px';
+      totalDiv.innerHTML = `
+        <span class="label"><strong>Total Safety Score</strong></span>
+        <span class="points" style="color:var(--accent);">${data.score.value}/100</span>
+      `;
+      list.appendChild(totalDiv);
+    }
 </script>
 </body>
 </html>
