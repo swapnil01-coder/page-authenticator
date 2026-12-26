@@ -988,9 +988,9 @@
     <a href="#">Privacy</a> • <a href="#">Terms</a> • <a href="#">Contact</a>
   </footer>
 
-  <script>
-        const esc = s => String(s ?? '').replace(/[&<>"']/g,
-      c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+ <script>
+    const esc = s => String(s ?? '').replace(/[&<>"']/g,
+  c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
     const urlInput = document.getElementById('urlInput');
     const analyzeBtn = document.getElementById('analyzeBtn');
     const pasteBtn = document.getElementById('pasteBtn');
@@ -1021,7 +1021,7 @@
         const text = await navigator.clipboard.readText();
         urlInput.value = text;
       } catch {
-        alert('Clipboard access denied. Please paste manually (Ctrl+V).');
+        showToast('Clipboard access denied. Please paste manually (Ctrl+V).', 'warning');
       }
     });
 
@@ -1089,7 +1089,7 @@
       resultBody.innerHTML = '';
       data.matrix.forEach(item => {
         const tr = document.createElement('tr');
-                tr.innerHTML = `
+        tr.innerHTML = `
           <td>${esc(item.label)}<br><small style="color:#94a3b8">${esc(item.detail)}</small></td>
           <td>${esc(item.value)}</td>
           <td><span class="sev-${esc(item.severity)}">${esc(severityText[item.severity] || item.severity)}</span></td>
@@ -1100,7 +1100,7 @@
       dashboard.classList.remove('hidden');
       dashboard.classList.add('animate-in');
       dashboard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            loadReviews(input);
+      loadReviews(input);
     }
 
     function renderBatch(results) {
@@ -1112,7 +1112,7 @@
         const blItem = r.data.matrix.find(m => m.label.includes('Blacklist'));
 
         const tr = document.createElement('tr');
-               tr.innerHTML = `
+        tr.innerHTML = `
           <td>${idx + 1}</td>
           <td style="max-width:220px; word-break:break-all;">${esc(r.input)}</td>
           <td><span class="score-pill pill-${cls}">${esc(r.data.score.value)}/100</span></td>
@@ -1176,15 +1176,13 @@
           body: JSON.stringify({ email, password })
         });
         const data = await res.json();
-        if (!res.ok) return alert(data.error || 'Login failed');
+        if (!res.ok) return showToast(data.error || 'Login failed', 'error');
         localStorage.setItem('token', data.token);
-
-                
-                localStorage.setItem('userId', data.userId);
+        localStorage.setItem('userId', data.userId);
         showToast('Login successful!', 'success');
         location.reload();
       } catch (err) {
-        alert('Cannot connect to server');
+        showToast('Cannot connect to server', 'error');
       }
     });
 
@@ -1192,7 +1190,7 @@
       const username = document.getElementById('regUsername').value.trim();
       const email = document.getElementById('regEmail').value.trim();
       const password = document.getElementById('regPass').value;
-      if (!username || !email || !password) return alert('Please fill in all fields');
+      if (!username || !email || !password) return showToast('Please fill in all fields', 'warning');
 
       try {
         const res = await fetch('/api/register', {
@@ -1201,12 +1199,12 @@
           body: JSON.stringify({ username, email, password })
         });
         const data = await res.json();
-        if (!res.ok) return alert(data.error || 'Registration failed');
+        if (!res.ok) return showToast(data.error || 'Registration failed', 'error');
         showToast('Registration successful! Please log in now.', 'success');
         registerFormModal.classList.add('hidden');
         loginFormModal.classList.remove('hidden');
       } catch (err) {
-        alert('Cannot connect to server');
+        showToast('Cannot connect to server', 'error');
       }
     });
 
@@ -1219,7 +1217,7 @@
     analyzeBtn.addEventListener('click', async () => {
       const token = localStorage.getItem('token');
       if (!token) {
-        alert('Please log in first to analyze.');
+        showToast('Please log in first to analyze.', 'warning');
         loginModal.classList.add('open');
         return;
       }
@@ -1277,9 +1275,9 @@
         progressFill.style.width = '100%';
         renderBatch(results);
         renderDetail(results[0].input, results[0].data);
-                loadReviews(results[0].input);
+        loadReviews(results[0].input);
 
-                      // Save each scan to history
+        // Save each scan to history
         for (const r of results) {
           const ageItem = r.data.matrix.find(m => m.label.includes('Age'));
           const sslItem = r.data.matrix.find(m => m.label.includes('SSL'));
@@ -1341,10 +1339,10 @@
       urlInput.focus();
     });
 
-          document.getElementById('historyBtn').addEventListener('click', async () => {
+    document.getElementById('historyBtn').addEventListener('click', async () => {
       const token = localStorage.getItem('token');
       if (!token) {
-        alert('Please log in first to view history.');
+        showToast('Please log in first to view history.', 'warning');
         return;
       }
 
@@ -1354,11 +1352,11 @@
         });
         const data = await res.json();
         if (!res.ok) {
-          alert(data.error || 'Failed to load history.');
+          showToast(data.error || 'Failed to load history.', 'error');
           return;
         }
         if (!data.history || data.history.length === 0) {
-          alert('No history yet.');
+          showToast('No history yet.', 'info');
           return;
         }
 
@@ -1369,7 +1367,7 @@
         });
         alert(msg);
       } catch (err) {
-        alert('Failed to load history.');
+        showToast('Failed to load history.', 'error');
       }
     });
 
@@ -1394,7 +1392,7 @@
       if (!msg) return;
       aiChatInput.value = '';
 
-            aiChatMessages.innerHTML += `<div class="ai-msg-user">${esc(msg)}</div>`;
+      aiChatMessages.innerHTML += `<div class="ai-msg-user">${esc(msg)}</div>`;
       aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
 
       try {
@@ -1404,7 +1402,7 @@
           body: JSON.stringify({ message: msg })
         });
         const data = await res.json();
-                aiChatMessages.innerHTML += `<div class="ai-msg-bot">${esc(data.reply || data.error)}</div>`;
+        aiChatMessages.innerHTML += `<div class="ai-msg-bot">${esc(data.reply || data.error)}</div>`;
       } catch {
         aiChatMessages.innerHTML += `<div class="ai-msg-bot">Connection failed.</div>`;
       }
@@ -1416,8 +1414,7 @@
       if (e.key === 'Enter') sendAiMessage();
     });
 
-
-          /* === QR Scanner Logic === */
+    /* === QR Scanner Logic === */
     const qrScanBtn = document.getElementById('qrScanBtn');
     const qrModal = document.getElementById('qrModal');
     const closeQrModal = document.getElementById('closeQrModal');
@@ -1463,7 +1460,7 @@
       }
     });
 
-        /* === Community Reviews Logic === */
+    /* === Community Reviews Logic === */
     let selectedVote = null;
     let currentReviewInput = '';
 
@@ -1507,9 +1504,9 @@
           })
         });
         const data = await res.json();
-        if (!res.ok) return alert(data.error || 'Failed to submit review');
+        if (!res.ok) return showToast(data.error || 'Failed to submit review', 'error');
 
-       showToast('Review submitted!', 'success');
+        showToast('Review submitted!', 'success');
         document.getElementById('reviewComment').value = '';
         selectedVote = null;
         document.getElementById('voteScamBtn').classList.remove('active');
@@ -1552,7 +1549,7 @@
       }
     }
 
-        /* === Toast Notification Function === */
+    /* === Toast Notification Function === */
     function showToast(message, type = 'info') {
       let container = document.querySelector('.toast-container');
       if (!container) {
@@ -1572,7 +1569,6 @@
         setTimeout(() => toast.remove(), 300);
       }, 3000);
     }
-
-  </script>
+</script>
 </body>
 </html>
