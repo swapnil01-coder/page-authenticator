@@ -615,6 +615,22 @@
             <button class="res-btn dark" id="newSearchBtn">🔄 Start a New Search</button>
             <button class="res-btn purple" id="historyBtn">🕘 View History</button>
           </div>
+                    <!-- Community Reviews Section -->
+          <div class="review-section" id="reviewSection">
+            <h3>💬 Community Reviews</h3>
+            <div id="reviewSummary" class="review-summary">No reviews yet.</div>
+            <div class="review-form">
+              <div class="review-vote-btns">
+                <button type="button" class="vote-btn scam" id="voteScamBtn">🚨 Report as Scam</button>
+                <button type="button" class="vote-btn safe" id="voteSafeBtn">✅ Mark as Safe</button>
+              </div>
+              <textarea id="reviewComment" placeholder="Write your comment (optional)..."></textarea>
+              <button type="button" class="review-submit-btn" id="submitReviewBtn">Submit Review</button>
+            </div>
+            <div id="reviewList" class="review-list"></div>
+          </div>
+
+
         </div>
       </section>
     </main>
@@ -950,6 +966,7 @@
       dashboard.classList.remove('hidden');
       dashboard.classList.add('animate-in');
       dashboard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            loadReviews(input);
     }
 
     function renderBatch(results) {
@@ -1126,6 +1143,7 @@
         progressFill.style.width = '100%';
         renderBatch(results);
         renderDetail(results[0].input, results[0].data);
+                loadReviews(results[0].input);
 
                       // Save each scan to history
         for (const r of results) {
@@ -1310,6 +1328,95 @@
         qrModal.classList.remove('open');
       }
     });
+
+        /* === Community Reviews Logic === */
+    let selectedVote = null;
+    let currentReviewInput = '';
+
+    document.getElementById('voteScamBtn').addEventListener('click', function() {
+      selectedVote = 'scam';
+      this.classList.add('active');
+      document.getElementById('voteSafeBtn').classList.remove('active');
+    });
+
+    document.getElementById('voteSafeBtn').addEventListener('click', function() {
+      selectedVote = 'safe';
+      this.classList.add('active');
+      document.getElementById('voteScamBtn').classList.remove('active');
+    });
+
+    document.getElementById('submitReviewBtn').addEventListener('click', async () => {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        alert('Please log in first to submit a review.');
+        return;
+      }
+      if (!selectedVote) {
+        alert('Please select Scam or Safe.');
+        return;
+      }
+      if (!currentReviewInput) return;
+
+      const comment = document.getElementById('reviewComment').value.trim();
+
+      try {
+        const res = await fetch('/api/review', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify({
+            input: currentReviewInput,
+            vote: selectedVote,
+            comment
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) return alert(data.error || 'Failed to submit review');
+
+        alert('Review submitted!');
+        document.getElementById('reviewComment').value = '';
+        selectedVote = null;
+        document.getElementById('voteScamBtn').classList.remove('active');
+        document.getElementById('voteSafeBtn').classList.remove('active');
+
+        loadReviews(currentReviewInput);
+      } catch {
+        alert('Cannot connect to server');
+      }
+    });
+
+    async function loadReviews(input) {
+      currentReviewInput = input;
+      const summaryEl = document.getElementById('reviewSummary');
+      const listEl = document.getElementById('reviewList');
+
+      try {
+        const res = await fetch(`/api/reviews/${encodeURIComponent(input)}`);
+        const data = await res.json();
+
+        if (!data.summary || data.summary.total === 0) {
+          summaryEl.textContent = 'No reviews yet. Be the first to review!';
+          listEl.innerHTML = '';
+          return;
+        }
+
+        summaryEl.innerHTML = `🚨 <strong>${data.summary.scam}</strong> reported as Scam &nbsp;|&nbsp; ✅ <strong>${data.summary.safe}</strong> marked as Safe`;
+
+        listEl.innerHTML = data.reviews.map(r => `
+          <div class="review-item ${r.vote}">
+            <div class="meta">
+              <span class="vote-label ${r.vote}">${r.vote === 'scam' ? 'Scam' : 'Safe'}</span>
+              by ${r.username} • ${new Date(r.created_at).toLocaleDateString()}
+            </div>
+            ${r.comment ? `<div>${r.comment}</div>` : ''}
+          </div>
+        `).join('');
+      } catch {
+        summaryEl.textContent = 'Could not load reviews.';
+      }
+    }
 
   </script>
 </body>

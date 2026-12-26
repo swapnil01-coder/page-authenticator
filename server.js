@@ -368,6 +368,70 @@ app.get('/api/history', auth, async (req, res) => {
   }
 });
 
+/* ========================================== */
+/* Community Review APIs                      */
+/* ========================================== */
+
+// Submit a review
+app.post('/api/review', auth, async (req, res) => {
+  const { input, vote, comment } = req.body;
+
+  if (!input || !vote) {
+    return res.status(400).json({ error: 'Missing required fields' });
+  }
+
+  if (!['scam', 'safe'].includes(vote)) {
+    return res.status(400).json({ error: 'Vote must be scam or safe' });
+  }
+
+  try {
+    const existing = await pool.query(
+      'SELECT id FROM reviews WHERE user_id = $1 AND input = $2',
+      [req.user.id, input]
+    );
+
+    if (existing.rows.length > 0) {
+      await pool.query(
+        'UPDATE reviews SET vote = $1, comment = $2, created_at = NOW() WHERE user_id = $3 AND input = $4',
+        [vote, comment || null, req.user.id, input]
+      );
+      return res.json({ message: 'Review updated' });
+    }
+
+    await pool.query(
+      'INSERT INTO reviews (user_id, input, vote, comment) VALUES ($1, $2, $3, $4)',
+      [req.user.id, input, vote, comment || null]
+    );
+    res.json({ message: 'Review submitted' });
+  } catch (err) {
+    console.error('Review error:', err.message);
+    res.status(500).json({ error: 'Failed to submit review' });
+  }
+});
+
+// Get reviews for a specific input
+app.get('/api/reviews/:input', async (req, res) => {
+  const { input } = req.params;
+
+  try {
+    const result = await pool.query(
+      'SELECT r.id, r.vote, r.comment, r.created_at, u.username FROM reviews r JOIN users u ON r.user_id = u.id WHERE r.input = $1 ORDER BY r.created_at DESC LIMIT 50',
+      [input]
+    );
+
+    const scamCount = result.rows.filter(r => r.vote === 'scam').length;
+    const safeCount = result.rows.filter(r => r.vote === 'safe').length;
+
+    res.json({
+      reviews: result.rows,
+      summary: { scam: scamCount, safe: safeCount, total: result.rows.length }
+    });
+  } catch (err) {
+    console.error('Reviews fetch error:', err.message);
+    res.status(500).json({ error: 'Failed to fetch reviews' });
+  }
+});
+
 
 
 
