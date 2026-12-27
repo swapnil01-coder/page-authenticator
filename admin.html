@@ -15,28 +15,78 @@
   th { background: #0b132b; color: #94a3b8; }
   .high { color: #ef4444; font-weight: 700; }
   .safe { color: #22c55e; font-weight: 700; }
+  .error-msg { background: #fee2e2; color: #991b1b; padding: 14px; border-radius: 10px; margin-bottom: 20px; display: none; }
+  #loginBox { max-width: 340px; margin: 80px auto; background: #1e293b; padding: 24px; border-radius: 12px; }
+  #loginBox input { width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; }
+  #loginBox button { width: 100%; padding: 10px; background: #52ab98; color: #fff; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  #dashboardWrap { display: none; }
 </style>
 </head>
 <body>
-<h1>📊 Admin Dashboard</h1>
 
-<div class="grid">
-  <div class="card"><h2 id="totalUsers">-</h2><p>Total Users</p></div>
-  <div class="card"><h2 id="totalScans">-</h2><p>Total Scans</p></div>
-  <div class="card"><h2 id="highRisk">-</h2><p>High Risk</p></div>
-  <div class="card"><h2 id="safe">-</h2><p>Safe</p></div>
+<!-- Admin Login Box -->
+<div id="loginBox">
+  <h2 style="color:#52ab98; margin-bottom:14px;">🔐 Admin Login</h2>
+  <input id="adminPass" type="password" placeholder="Enter Admin Password" />
+  <button onclick="adminLogin()">Login</button>
 </div>
 
-<h2>Recent Scans</h2>
-<table>
-  <thead><tr><th>Input</th><th>Score</th><th>Status</th><th>Time</th></tr></thead>
-  <tbody id="recentBody"></tbody>
-</table>
+<!-- Dashboard -->
+<div id="dashboardWrap">
+  <h1>📊 Admin Dashboard</h1>
+  <div id="errorMsg" class="error-msg"></div>
+
+  <div class="grid">
+    <div class="card"><h2 id="totalUsers">-</h2><p>Total Users</p></div>
+    <div class="card"><h2 id="totalScans">-</h2><p>Total Scans</p></div>
+    <div class="card"><h2 id="highRisk">-</h2><p>High Risk</p></div>
+    <div class="card"><h2 id="safe">-</h2><p>Safe</p></div>
+  </div>
+
+  <h2>Recent Scans</h2>
+  <table>
+    <thead><tr><th>Input</th><th>Score</th><th>Status</th><th>Time</th></tr></thead>
+    <tbody id="recentBody"><tr><td colspan="4">Loading...</td></tr></tbody>
+  </table>
+</div>
 
 <script>
-fetch('/api/admin/stats')
-  .then(r => r.json())
-  .then(data => {
+const esc = s => String(s ?? '').replace(/[&<>"']/g,
+  c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+
+function adminLogin() {
+  const pass = document.getElementById('adminPass').value;
+  if (!pass) return alert('Enter password');
+  localStorage.setItem('adminPass', pass);
+  loadDashboard();
+}
+
+async function loadDashboard() {
+  const pass = localStorage.getItem('adminPass');
+  if (!pass) return;
+
+  document.getElementById('loginBox').style.display = 'none';
+  document.getElementById('dashboardWrap').style.display = 'block';
+
+  const errEl = document.getElementById('errorMsg');
+
+  try {
+    const res = await fetch('/api/admin/stats', {
+      headers: { 'x-admin-key': pass }
+    });
+
+    if (!res.ok) {
+      if (res.status === 403) {
+        localStorage.removeItem('adminPass');
+        document.getElementById('dashboardWrap').style.display = 'none';
+        document.getElementById('loginBox').style.display = 'block';
+        alert('Wrong password');
+        return;
+      }
+      throw new Error('Server error');
+    }
+
+    const data = await res.json();
     document.getElementById('totalUsers').textContent = data.totalUsers;
     document.getElementById('totalScans').textContent = data.totalScans;
     document.getElementById('highRisk').textContent = data.highRisk;
@@ -44,13 +94,19 @@ fetch('/api/admin/stats')
 
     document.getElementById('recentBody').innerHTML = data.recent.map(r => `
       <tr>
-        <td>${r.input}</td>
-        <td>${r.score}/100</td>
-        <td class="${r.status === 'High Risk' ? 'high' : 'safe'}">${r.status}</td>
+        <td>${esc(r.input)}</td>
+        <td>${esc(r.score)}/100</td>
+        <td class="${r.status === 'High Risk' ? 'high' : 'safe'}">${esc(r.status)}</td>
         <td>${new Date(r.created_at).toLocaleString()}</td>
       </tr>
     `).join('');
-  });
+  } catch (err) {
+    errEl.textContent = 'Failed to load stats. Try again later.';
+    errEl.style.display = 'block';
+  }
+}
+
+loadDashboard();
 </script>
 </body>
 </html>
