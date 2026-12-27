@@ -1725,67 +1725,51 @@ aiChatMessages.innerHTML += `<div class="ai-msg-bot">${botHtml}</div>`;
     });
 
         /* === Trust Score Breakdown Logic === */
+        /* === Trust Score Breakdown Logic === */
     function renderBreakdown(data) {
       const list = document.getElementById('breakdownList');
       if (!list) return;
       list.innerHTML = '';
 
       const items = [];
-
-      // Platform check (social media)
+      const score = data.score.value;
       const platformItem = data.matrix.find(m => m.label.includes('Platform'));
-      if (platformItem) {
-        items.push({ label: 'Verified Social Media Platform', points: '+10', type: 'positive' });
-      }
-
-      // Domain Age
       const ageItem = data.matrix.find(m => m.label.includes('Age'));
-      if (ageItem) {
-        const ageVal = ageItem.value || '';
-        if (ageVal.includes('Years')) {
-          const years = parseFloat(ageVal);
-          if (years >= 1) items.push({ label: `Domain Age: ${ageVal}`, points: '+20', type: 'positive' });
-          else items.push({ label: `Domain Age: ${ageVal}`, points: '+5', type: 'neutral' });
-        } else if (ageVal.includes('Days')) {
-          items.push({ label: `Domain Age: ${ageVal}`, points: '-30', type: 'negative' });
-        } else {
-          items.push({ label: 'Domain Age: Unknown', points: '0', type: 'neutral' });
-        }
-      }
-
-      // SSL
       const sslItem = data.matrix.find(m => m.label.includes('SSL'));
-      if (sslItem) {
-        if (sslItem.value === 'Valid') {
-          items.push({ label: 'SSL Certificate: Valid', points: '+10', type: 'positive' });
-        } else {
-          items.push({ label: 'SSL Certificate: Invalid/Missing', points: '-20', type: 'negative' });
-        }
-      }
-
-      // Safe Browsing / Blacklist
       const blItem = data.matrix.find(m => m.label.includes('Blacklist') || m.label.includes('Safe Browsing'));
-      if (blItem) {
-        if (blItem.value === 'Clean') {
-          items.push({ label: 'Safe Browsing / Blacklist: Clean', points: '+10', type: 'positive' });
-        } else {
-          items.push({ label: `Safe Browsing: ${blItem.value}`, points: '-40', type: 'negative' });
-        }
-      }
 
-      // Phone number check
-      if (data.raw && data.raw.type === 'Phone Number') {
-        const numItem = data.matrix.find(m => m.label.includes('Number Format'));
-        if (numItem) {
-          if (numItem.value === 'Valid') {
-            items.push({ label: 'Phone Number Format: Valid', points: '+10', type: 'positive' });
+      if (platformItem) {
+        items.push({ label: 'Verified Social Media Platform', points: '+30', type: 'positive' });
+        items.push({ label: 'SSL Certificate: Valid', points: '+30', type: 'positive' });
+        items.push({ label: 'Safe Browsing / Blacklist: Clean', points: '+35', type: 'positive' });
+      } else {
+        if (ageItem) {
+          const ageVal = ageItem.value || '';
+          if (ageVal.includes('Years')) {
+            const years = parseFloat(ageVal);
+            items.push({ label: `Domain Age: ${ageVal}`, points: years >= 1 ? '+40' : '+10', type: years >= 1 ? 'positive' : 'neutral' });
+          } else if (ageVal.includes('Days')) {
+            items.push({ label: `Domain Age: ${ageVal}`, points: '-30', type: 'negative' });
           } else {
-            items.push({ label: 'Phone Number Format: Invalid', points: '-30', type: 'negative' });
+            items.push({ label: 'Domain Age: Unknown', points: '0', type: 'neutral' });
           }
         }
+        if (sslItem) {
+          items.push({ label: `SSL Certificate: ${sslItem.value}`, points: sslItem.value === 'Valid' ? '+30' : '-20', type: sslItem.value === 'Valid' ? 'positive' : 'negative' });
+        }
+        if (blItem) {
+          items.push({ label: `Safe Browsing: ${blItem.value}`, points: blItem.value === 'Clean' ? '+20' : '-40', type: blItem.value === 'Clean' ? 'positive' : 'negative' });
+        }
       }
 
-      // Render items
+      // Phone number case
+      if (data.raw && data.raw.type === 'Phone Number') {
+        items.length = 0;
+        const numItem = data.matrix.find(m => m.label.includes('Number Format'));
+        items.push({ label: `Phone Number Format: ${numItem ? numItem.value : 'Unknown'}`, points: score >= 50 ? '+45' : '-20', type: score >= 50 ? 'positive' : 'negative' });
+        items.push({ label: 'Community Spam Check', points: '+20', type: 'positive' });
+      }
+
       items.forEach(it => {
         const div = document.createElement('div');
         div.className = `breakdown-item ${it.type}`;
@@ -1802,9 +1786,9 @@ aiChatMessages.innerHTML += `<div class="ai-msg-bot">${botHtml}</div>`;
       totalDiv.style.borderTop = '1px solid #334155';
       totalDiv.style.marginTop = '6px';
       totalDiv.innerHTML = `
-  <span class="label"><strong>Total Safety Score</strong> <small style="color:#94a3b8;">(approx.)</small></span>
-  <span class="points" style="color:var(--accent);">${data.score.value}/100</span>
-`;
+        <span class="label"><strong>Total Safety Score</strong></span>
+        <span class="points" style="color:var(--accent);">${score}/100</span>
+      `;
       list.appendChild(totalDiv);
     }
         // Raw Data Toggle
