@@ -6,11 +6,18 @@ const https = require('https');
 const os = require('os');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const rateLimit = require('express-rate-limit');
 const { Pool } = require('pg');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const JWT_SECRET = process.env.JWT_SECRET || 'fallback_secret_key';
+
+// JWT_SECRET বাধ্যতামূলক
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) {
+  console.error('❌ JWT_SECRET missing in .env');
+  process.exit(1);
+}
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -22,18 +29,31 @@ pool.connect((err, client, release) => {
   else { console.log('✅ Database connected!'); release(); }
 });
 
-app.use(cors());
-app.use(express.json());
+app.use(cors({
+  origin: [
+    'https://page-authenticator.onrender.com',
+    'http://localhost:3000'
+  ]
+}));
+app.use(express.json({ limit: '10kb' }));
 
-app.use((req, res, next) => {
-  const blocked = ['/server.js', '/app.js', '/.env', '/package.json', '/package-lock.json'];
-  if (blocked.includes(req.path.toLowerCase())) {
-    return res.status(403).send('Forbidden');
-  }
-  next();
-}); 
+// Static files (dotfiles block)
+app.use(express.static(__dirname, { dotfiles: 'deny' }));
 
-app.use(express.static(__dirname));
+/* ========================================== */
+/* Rate Limiters                              */
+/* ========================================== */
+const analyzeLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 50,
+  message: { error: 'Too many requests. Please try again later.' }
+});
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  message: { error: 'Too many attempts. Please try again later.' }
+});
 
 /* ========================================== */
 /* SSL Certificate Checker                    */
@@ -92,10 +112,13 @@ async function checkSafeBrowsing(url) {
 /* ========================================== */
 /* Register / Login APIs                      */
 /* ========================================== */
-app.post('/api/register', async (req, res) => {
+app.post('/api/register', authLimiter, async (req, res) => {
   const { username, email, password } = req.body;
   if (!username || !email || !password) {
     return res.status(400).json({ error: 'Please fill in all fields' });
+  }
+  if (password.length < 8) {
+    return res.status(400).json({ error: 'Password must be at least 8 characters' });
   }
   try {
     const hash = await bcrypt.hash(password, 10);
@@ -113,7 +136,7 @@ app.post('/api/register', async (req, res) => {
   }
 });
 
-app.post('/api/login', async (req, res) => {
+app.post('/api/login', authLimiter, async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) {
     return res.status(400).json({ error: 'Please enter email and password' });
@@ -141,14 +164,14 @@ app.post('/api/login', async (req, res) => {
 /* ========================================== */
 /* Analyze API                                */
 /* ========================================== */
-app.post('/api/analyze', async (req, res) => {
+app.post('/api/analyze', analyzeLimiter, async (req, res) => {
   const { pageUrl } = req.body;
   if (!pageUrl) return res.status(400).json({ error: 'Input is required' });
 
   const inputValue = pageUrl.trim();
 
   /* ---------- Phone Number ---------- */
-  const isPhoneNumber = /^\+?[0-9\s-]{10,15}$/.test(inputValue.replace(/\s/g, ''));
+  const isPhoneNumber = /^\+?[0-9]{10,15}$/.test(inputValue.replace(/[\s-]/g, ''));
   if (isPhoneNumber) {
     let phoneInfo = { valid: false, country: 'Unknown', carrier: 'Unknown', lineType: 'Unknown' };
     let quotaExceeded = false;
@@ -187,7 +210,7 @@ app.post('/api/analyze', async (req, res) => {
           { id: 'carrier', label: 'Carrier', value: 'Unknown', severity: 'medium', detail: 'Please try again next month or upgrade the plan.' },
           { id: 'line', label: 'Line Type', value: 'Unknown', severity: 'medium', detail: 'Quota exceeded.' }
         ],
-        raw: { type: 'Phone Number', input: inputValue, warning: 'Monthly free limit reached. Please try again next month or upgrade the plan.' }
+        raw: { type: 'Phone Number', input: inputValue, warning: 'Monthly free limit reached.' }
       });
     }
 
@@ -228,6 +251,27 @@ app.post('/api/analyze', async (req, res) => {
         { id: 'blacklist', label: 'Blacklist', value: 'Clean', severity: 'safe', detail: 'Not checked.' }
       ],
       raw: { type: 'Invalid Input', input: inputValue }
+    });
+  }
+
+  // SSRF Protection — block private/local IPs
+  const isPrivate =
+    /^localhost$/i.test(hostname) ||
+    /^127\./.test(hostname) ||
+    /^10\./.test(hostname) ||
+    /^192\.168\./.test(hostname) ||
+    /^172\.(1[6-9]|2[0-9]|3[0-1])\./.test(hostname) ||
+    /^169\.254\./.test(hostname) ||
+    /^0\./.test(hostname) ||
+    hostname.endsWith('.local');
+
+  if (isPrivate) {
+    return res.json({
+      score: { value: 0, label: 'Blocked', color: 'red' },
+      matrix: [
+        { id: 'format', label: 'Domain Format', value: 'Blocked', severity: 'high', detail: 'Private/local addresses are not allowed.' }
+      ],
+      raw: { type: 'Blocked', input: inputValue }
     });
   }
 
@@ -322,11 +366,9 @@ app.post('/api/analyze', async (req, res) => {
   });
 });
 
-
-
-
-
-// Check login token
+/* ========================================== */
+/* Auth Middleware                            */
+/* ========================================== */
 function auth(req, res, next) {
   const token = (req.headers.authorization || '').split(' ')[1];
   try {
@@ -337,7 +379,9 @@ function auth(req, res, next) {
   }
 }
 
-// Save scan
+/* ========================================== */
+/* History APIs                               */
+/* ========================================== */
 app.post('/api/history', auth, async (req, res) => {
   const { input, score, status, sslStatus, domainAge } = req.body;
   if (!input) return res.status(400).json({ error: 'Missing required fields' });
@@ -354,7 +398,6 @@ app.post('/api/history', auth, async (req, res) => {
   }
 });
 
-// Get user history
 app.get('/api/history', auth, async (req, res) => {
   try {
     const result = await pool.query(
@@ -369,20 +412,15 @@ app.get('/api/history', auth, async (req, res) => {
 });
 
 /* ========================================== */
-/* Community Review APIs                      */
+/* Community Reviews APIs                     */
 /* ========================================== */
-
-// Submit a review
 app.post('/api/review', auth, async (req, res) => {
   const { input, vote, comment } = req.body;
 
-  if (!input || !vote) {
-    return res.status(400).json({ error: 'Missing required fields' });
-  }
+  if (!input || !vote) return res.status(400).json({ error: 'Missing required fields' });
+  if (!['scam', 'safe'].includes(vote)) return res.status(400).json({ error: 'Vote must be scam or safe' });
 
-  if (!['scam', 'safe'].includes(vote)) {
-    return res.status(400).json({ error: 'Vote must be scam or safe' });
-  }
+  const safeComment = comment ? String(comment).slice(0, 500) : null;
 
   try {
     const existing = await pool.query(
@@ -393,14 +431,14 @@ app.post('/api/review', auth, async (req, res) => {
     if (existing.rows.length > 0) {
       await pool.query(
         'UPDATE reviews SET vote = $1, comment = $2, created_at = NOW() WHERE user_id = $3 AND input = $4',
-        [vote, comment || null, req.user.id, input]
+        [vote, safeComment, req.user.id, input]
       );
       return res.json({ message: 'Review updated' });
     }
 
     await pool.query(
       'INSERT INTO reviews (user_id, input, vote, comment) VALUES ($1, $2, $3, $4)',
-      [req.user.id, input, vote, comment || null]
+      [req.user.id, input, vote, safeComment]
     );
     res.json({ message: 'Review submitted' });
   } catch (err) {
@@ -409,19 +447,15 @@ app.post('/api/review', auth, async (req, res) => {
   }
 });
 
-// Get reviews for a specific input
 app.get('/api/reviews/:input', async (req, res) => {
   const { input } = req.params;
-
   try {
     const result = await pool.query(
       'SELECT r.id, r.vote, r.comment, r.created_at, u.username FROM reviews r JOIN users u ON r.user_id = u.id WHERE r.input = $1 ORDER BY r.created_at DESC LIMIT 50',
       [input]
     );
-
     const scamCount = result.rows.filter(r => r.vote === 'scam').length;
     const safeCount = result.rows.filter(r => r.vote === 'safe').length;
-
     res.json({
       reviews: result.rows,
       summary: { scam: scamCount, safe: safeCount, total: result.rows.length }
@@ -431,9 +465,6 @@ app.get('/api/reviews/:input', async (req, res) => {
     res.status(500).json({ error: 'Failed to fetch reviews' });
   }
 });
-
-
-
 
 /* ========================================== */
 /* AI Assistant API (Gemini)                  */
@@ -447,24 +478,18 @@ app.post('/api/ai-chat', async (req, res) => {
     if (!apiKey) return res.status(500).json({ error: 'AI API key not configured' });
 
     const response = await axios.post(
-           `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
       {
-        contents: [
-          {
-            parts: [
-              {
-                text: `You are a helpful cybersecurity assistant for a page verification tool called PAGE AUTHENTICATOR. Answer briefly and clearly. User question: ${message}`
-              }
-            ]
-          }
-        ]
+        contents: [{
+          parts: [{
+            text: `You are a helpful cybersecurity assistant for a page verification tool called PAGE AUTHENTICATOR. Answer briefly and clearly. User question: ${message}`
+          }]
+        }]
       },
       { timeout: 10000 }
     );
 
-    const reply =
-      response.data?.candidates?.[0]?.content?.parts?.[0]?.text ||
-      'No response from AI';
+    const reply = response.data?.candidates?.[0]?.content?.parts?.[0]?.text || 'No response from AI';
     res.json({ reply });
   } catch (err) {
     console.error('AI Error:', err.message);
@@ -473,9 +498,14 @@ app.post('/api/ai-chat', async (req, res) => {
 });
 
 /* ========================================== */
-/* Admin Stats API                            */
+/* Admin Stats API (Protected)                */
 /* ========================================== */
 app.get('/api/admin/stats', async (req, res) => {
+  const adminKey = req.headers['x-admin-key'];
+  if (!adminKey || adminKey !== process.env.ADMIN_PASSWORD) {
+    return res.status(403).json({ error: 'Unauthorized' });
+  }
+
   try {
     const users = await pool.query('SELECT COUNT(*) FROM users');
     const scans = await pool.query('SELECT COUNT(*) FROM scans');
@@ -494,7 +524,8 @@ app.get('/api/admin/stats', async (req, res) => {
       recent: recent.rows
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error('Admin stats error:', err.message);
+    res.status(500).json({ error: 'Server error' });
   }
 });
 
