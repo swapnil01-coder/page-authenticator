@@ -1022,8 +1022,8 @@
         <p class="login-sub" id="modalSub">Enter your login details to access the dashboard</p>
 
         <div class="social-row" id="socialRow">
-          <button class="social-btn fb-btn" type="button">🔵 Connect with Facebook</button>
-          <button class="social-btn google-btn" type="button">G Sign in with Google</button>
+         <button class="social-btn fb-btn" type="button" onclick="showToast('Social login coming soon!', 'info')">🔵 Connect with Facebook</button>
+         <button class="social-btn google-btn" type="button" onclick="showToast('Social login coming soon!', 'info')">G Sign in with Google</button>
         </div>
         <div class="login-divider" id="dividerLine"></div>
 
@@ -1802,9 +1802,9 @@ aiChatMessages.innerHTML += `<div class="ai-msg-bot">${botHtml}</div>`;
       totalDiv.style.borderTop = '1px solid #334155';
       totalDiv.style.marginTop = '6px';
       totalDiv.innerHTML = `
-        <span class="label"><strong>Total Safety Score</strong></span>
-        <span class="points" style="color:var(--accent);">${data.score.value}/100</span>
-      `;
+  <span class="label"><strong>Total Safety Score</strong> <small style="color:#94a3b8;">(approx.)</small></span>
+  <span class="points" style="color:var(--accent);">${data.score.value}/100</span>
+`;
       list.appendChild(totalDiv);
     }
         // Raw Data Toggle
