@@ -1502,7 +1502,8 @@
           const date = new Date(h.created_at).toLocaleString();
           msg += `${i + 1}. ${h.input}\n   Score: ${h.score}/100 | ${h.status}\n   SSL: ${h.ssl_status} | Age: ${h.domain_age}\n   ${date}\n\n`;
         });
-        alert(msg);
+                showToast(`Recent scans: ${data.history.length} found`, 'success');
+        setTimeout(() => alert(msg), 300);
       } catch (err) {
         showToast('Failed to load history.', 'error');
       }
@@ -1673,13 +1674,13 @@ aiChatMessages.innerHTML += `<div class="ai-msg-bot">${botHtml}</div>`;
 
         summaryEl.innerHTML = `🚨 <strong>${data.summary.scam}</strong> reported as Scam &nbsp;|&nbsp; ✅ <strong>${data.summary.safe}</strong> marked as Safe`;
 
-        listEl.innerHTML = data.reviews.map(r => `
-          <div class="review-item ${r.vote}">
+                listEl.innerHTML = data.reviews.map(r => `
+          <div class="review-item ${esc(r.vote)}">
             <div class="meta">
-              <span class="vote-label ${r.vote}">${r.vote === 'scam' ? 'Scam' : 'Safe'}</span>
-              by ${r.username} • ${new Date(r.created_at).toLocaleDateString()}
+              <span class="vote-label ${esc(r.vote)}">${r.vote === 'scam' ? 'Scam' : 'Safe'}</span>
+              by ${esc(r.username)} • ${new Date(r.created_at).toLocaleDateString()}
             </div>
-            ${r.comment ? `<div>${r.comment}</div>` : ''}
+            ${r.comment ? `<div>${esc(r.comment)}</div>` : ''}
           </div>
         `).join('');
       } catch {
