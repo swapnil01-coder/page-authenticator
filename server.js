@@ -308,7 +308,7 @@ app.post('/api/analyze', analyzeLimiter, async (req, res) => {
     let domainAgeDays = null, registeredDate = null;
 
     try {
-      const rdapRes = await axios.get(`https://rdap.org/domain/${hostname}`, { timeout: 5000 });
+      const rdapRes = await axios.get(`https://rdap.verisign.com/com/v1/domain/${hostname}`, { timeout: 5000 });
       const events = rdapRes.data.events || [];
       const regEvent = events.find(e => e.eventAction === 'registration');
       if (regEvent) {
