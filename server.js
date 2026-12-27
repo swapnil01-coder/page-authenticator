@@ -1,6 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
 const axios = require('axios');
 const https = require('https');
 const os = require('os');
@@ -28,6 +29,7 @@ pool.connect((err, client, release) => {
   if (err) console.error('❌ Database connection failed:', err.message);
   else { console.log('✅ Database connected!'); release(); }
 });
+app.use(helmet());
 
 app.use(cors({
   origin: [
