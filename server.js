@@ -481,6 +481,10 @@ app.post('/api/analyze', analyzeLimiter, async (req, res) => {
     }
 
     matrix.push({ id: 'blacklist', label: 'Blacklist', value: sb.safe ? 'Clean' : 'Flagged', severity: sb.safe ? 'safe' : 'high', detail: 'Checked with Google Safe Browsing.' });
+        // Apply phishing penalty (final)
+    if (phishing.findings.length > 0) {
+      score = Math.max(0, score - phishing.riskPoints);
+    }
 
     if (score >= 80) { status = 'Safe'; color = 'green'; }
     else if (score >= 50) { status = 'Warning'; color = 'amber'; }
