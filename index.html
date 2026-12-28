@@ -260,6 +260,61 @@
     .sec-report-row:last-child { border-bottom: none; }
     .sec-view { color: #52ab98; font-weight: 700; cursor: pointer; }
     .sec-view:hover { color: #6ee7b7; }
+
+        @media (max-width: 600px) {
+      .sec-cards {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      .sec-card {
+        padding: 14px 8px;
+      }
+      .sec-card h4 {
+        font-size: .82rem;
+      }
+      .sec-icon {
+        font-size: 1.5rem;
+      }
+      .sec-tag {
+        font-size: .65rem;
+      }
+      .sec-score-value {
+        font-size: 3rem;
+      }
+    }
+
+        /* === Security Dashboard Animations === */
+    @keyframes cardPop {
+      from { opacity: 0; transform: translateY(20px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .sec-card {
+      animation: cardPop 0.5s ease-out backwards;
+    }
+    .sec-card:nth-child(1) { animation-delay: 0.05s; }
+    .sec-card:nth-child(2) { animation-delay: 0.10s; }
+    .sec-card:nth-child(3) { animation-delay: 0.15s; }
+    .sec-card:nth-child(4) { animation-delay: 0.20s; }
+    .sec-card:nth-child(5) { animation-delay: 0.25s; }
+    .sec-card:nth-child(6) { animation-delay: 0.30s; }
+
+    @keyframes scorePulse {
+      0%, 100% { text-shadow: 0 0 10px rgba(34,197,94,0.4); }
+      50% { text-shadow: 0 0 25px rgba(34,197,94,0.8); }
+    }
+    .sec-score-value {
+      animation: scorePulse 2s infinite ease-in-out;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .sec-progress-fill {
+      background: linear-gradient(90deg, #22c55e, #52ab98, #22c55e);
+      background-size: 200% 100%;
+      animation: shimmer 2s linear infinite;
+    }
   </style>
 </head>
 
