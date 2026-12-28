@@ -1221,6 +1221,27 @@
         else document.getElementById('resultBody')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
+
+        // === Security Card Click Handlers ===
+    document.querySelectorAll('.sec-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const title = card.querySelector('h4')?.textContent || '';
+        const sec = document.getElementById('securityAnalysis');
+        const dash = document.getElementById('dashboard');
+        const breakdown = document.getElementById('scoreBreakdown');
+
+        if (title.includes('Phishing') || title.includes('Website') || title.includes('Domain Reputation')) {
+          // Scroll to Detailed Report
+          dash?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else if (title.includes('Risk Breakdown')) {
+          // Scroll to Trust Score Breakdown
+          breakdown?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else if (title.includes('Redirect') || title.includes('Email')) {
+          // Coming soon
+          showToast(`${title} — Coming soon!`, 'info');
+        }
+      });
+    });
   </script>
 </body>
 </html>
