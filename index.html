@@ -7,765 +7,259 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #52ab98;
-      --green: #22c55e;
-      --amber: #f59e0b;
-      --red: #ef4444;
-      --purple: #8b5cf6;
-    }
-
-    body {
-      font-family: 'Inter', sans-serif;
-      background: var(--bg);
-      color: #ffffff;
-      min-height: 100vh;
-      padding-bottom: 60px;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .navbar {
-      display: flex; justify-content: space-between; align-items: center;
-      background: #0b132b; padding: 14px 30px;
-      border-bottom: 1px solid #1e293b;
-      position: sticky; top: 0; z-index: 60;
-    }
-    .navbar .logo {
-      font-size: 1.3rem; font-weight: 800; color: #fff;
-      letter-spacing: 1px; display: flex; align-items: center; gap: 8px;
-      text-transform: uppercase;
-    }
-    .navbar .logo span.shield { filter: drop-shadow(0 0 8px rgba(82, 171, 152, 0.8)); }
-    .navbar .nav-right { display: flex; align-items: center; gap: 18px; }
-    .navbar .nav-right a {
-      color: #cbd5e1; text-decoration: none; font-size: .92rem; font-weight: 500;
-      transition: color .2s;
-    }
-    .navbar .nav-right a:hover { color: var(--accent); }
-
-    .auth-pill {
-      background: #334155; color: #e2e8f0; border: 1px solid #475569;
-      padding: 7px 14px; border-radius: 999px; font-weight: 700; font-size: .85rem;
-      cursor: pointer; transition: background .2s, transform .2s;
-    }
-    .auth-pill:hover { background: #475569; transform: translateY(-2px); }
-
-    .layout-wrap {
-      display: flex; gap: 20px; max-width: 1350px;
-      margin: 20px auto; padding: 0 20px;
-    }
-    .container { flex: 1; max-width: 100%; margin: 0; padding: 0; }
-
-    .sidebar {
-      width: 250px; flex-shrink: 0; background: var(--card);
-      border-radius: 12px; padding: 18px; height: fit-content;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
-      order: 2;
-    }
-    .sidebar h3 {
-      font-size: 1rem; margin-bottom: 10px; color: var(--accent);
-      border-bottom: 1px solid #334155; padding-bottom: 6px;
-    }
-    .sidebar ul { list-style: none; margin-bottom: 16px; }
-    .sidebar ul li {
-      padding: 8px 6px; font-size: .88rem; color: var(--text);
-      cursor: pointer; border-radius: 6px; transition: background .2s;
-    }
-    .sidebar ul li:hover { background: rgba(139, 92, 246, 0.15); color: #fff; }
-    .sidebar .tool-item { padding: 0; cursor: default; list-style: none; }
-    .sidebar .tool-item:hover { background: transparent; }
-    .sidebar .tool-trigger {
-      width: 100%; display: flex; justify-content: space-between; align-items: center;
-      background: transparent; border: 0; color: var(--text);
-      padding: 8px 6px; font-size: .88rem; cursor: pointer;
-      border-radius: 6px; transition: background .2s, color .2s; text-align: left;
-    }
-    .sidebar .tool-trigger:hover { background: rgba(139, 92, 246, 0.15); color: #fff; }
-    .sidebar .chev { transition: transform .2s; font-size: .85rem; color: var(--muted); }
-    .sidebar .tool-item.open > .tool-trigger .chev { transform: rotate(180deg); color: var(--accent); }
-    .sidebar .tool-submenu {
-      display: none; flex-direction: column; gap: 4px;
-      padding: 4px 0 6px 12px; margin: 2px 0 6px 6px;
-      border-left: 1px solid #334155;
-    }
-    .sidebar .tool-item.open > .tool-submenu { display: flex; }
-    .sidebar .tool-submenu button {
-      background: #0f172a; border: 1px solid #334155; color: #cbd5e1;
-      padding: 6px 8px; border-radius: 6px; font-size: .8rem;
-      text-align: left; cursor: pointer; transition: background .15s, color .15s;
-    }
-    .sidebar .tool-submenu button:hover {
-      background: rgba(82, 171, 152, 0.18); color: #fff; border-color: var(--accent);
-    }
-    .sidebar .sidebar-heading-trigger {
-      padding: 6px 4px;
-      border-bottom: 1px solid #334155;
-      border-radius: 0;
-      margin-bottom: 6px;
-    }
-    .sidebar .sidebar-heading-trigger h3 {
-      margin: 0; border: 0; padding: 0;
-      font-size: 1rem; color: var(--accent);
-    }
-    .sidebar .nested-tools { list-style: none; margin: 0; padding: 0; }
-    .sidebar .nested-tools .tool-submenu { margin-left: 8px; }
-
-    
-
-    .panel, .score-card, .mini-card, .result-table, .raw-toggle, .detail-panel {
-      background: var(--card); color: var(--text); border-radius: 14px;
-      padding: 22px; margin-bottom: 20px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
-    }
-
-    .input-card { position: relative; overflow: hidden; z-index: 1; }
-    @keyframes rotateGlow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-    .input-card::before {
-      content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
-      background: conic-gradient(transparent, transparent, var(--purple), var(--purple), transparent);
-      animation: rotateGlow 4s linear infinite; z-index: -2;
-    }
-    .input-card::after {
-      content: ''; position: absolute; inset: 3px; background: var(--card);
-      border-radius: 12px; z-index: -1;
-    }
-
-    .textarea-wrap { position: relative; margin-bottom: 12px; }
-
-    textarea#urlInput {
-      width: 100%; min-height: 150px; resize: vertical;
-      padding: 14px; padding-top: 55px; border-radius: 10px;
-      border: 1px solid #334155; background: #0f172a; color: #e2e8f0;
-      font-size: .95rem; font-family: inherit; line-height: 1.5;
-    }
-    textarea#urlInput:focus { outline: 2px solid var(--accent); }
-
-    .paste-btn {
-      position: absolute; top: 12px; left: 12px;
-      background: #334155; color: #e2e8f0; border: 1px solid #475569;
-      padding: 6px 12px; border-radius: 8px; font-size: .82rem; font-weight: 600;
-      cursor: pointer; display: flex; align-items: center; gap: 6px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.08); z-index: 2;
-      transition: background .15s, transform .15s;
-    }
-    .paste-btn:hover { background: #475569; }
-    .paste-btn:active { transform: scale(0.95); }
-
-    .options-row {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 12px; padding: 12px 0;
-      border-top: 1px solid #334155; border-bottom: 1px solid #334155;
-      margin-bottom: 14px; font-size: .88rem;
-    }
-    .check-group { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
-    .check-group label { display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text); }
-
-    .switch-wrap { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--text); }
-    .switch {
-      position: relative; width: 42px; height: 22px; background: #475569;
-      border-radius: 999px; cursor: pointer; transition: background .2s;
-    }
-    .switch::after {
-      content: ''; position: absolute; top: 3px; left: 3px;
-      width: 16px; height: 16px; background: #fff; border-radius: 50%;
-      transition: transform .2s;
-    }
-    input[type="checkbox"].toggle-input { display: none; }
-    input[type="checkbox"].toggle-input:checked + .switch { background: var(--accent); }
-    input[type="checkbox"].toggle-input:checked + .switch::after { transform: translateX(20px); }
-
-    .action-row { text-align: center; }
-    #analyzeBtn {
-      position: relative; overflow: hidden; z-index: 1;
-      background: var(--accent); color: #fff; border: none;
-      padding: 12px 32px; border-radius: 10px; font-weight: 700;
-      font-size: 1rem; cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    #analyzeBtn:hover { transform: scale(1.05) translateY(-2px); box-shadow: 0 8px 20px rgba(82, 171, 152, 0.4); }
-    #analyzeBtn:active { transform: scale(0.97); }
-    #analyzeBtn:disabled { opacity: .6; cursor: not-allowed; }
-    #analyzeBtn::before {
-      content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
-      background: conic-gradient(transparent, transparent, #a855f7, #a855f7, transparent);
-      animation: rotateGlow 3s linear infinite; z-index: -2;
-    }
-    #analyzeBtn::after {
-      content: ''; position: absolute; inset: 3px; background: var(--accent);
-      border-radius: 7px; z-index: -1;
-    }
-
-    .hint { color: var(--muted); font-size: .85rem; margin-top: 8px; }
-
-    #loading { text-align: center; padding: 30px 0; }
-    .spinner {
-      width: 44px; height: 44px; border: 4px solid #334155;
-      border-top-color: var(--accent); border-radius: 50%;
-      margin: 0 auto 14px; animation: spin 1s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .progress-bar {
-      width: 260px; height: 6px; background: #334155;
-      border-radius: 999px; margin: 14px auto 0; overflow: hidden;
-    }
-    #progressFill {
-      height: 100%; width: 0%;
-      background: linear-gradient(90deg, var(--purple), var(--accent));
-      transition: width .3s;
-    }
-
-    .batch-title { color: #fff; margin: 10px 0; font-size: 1.25rem; font-weight: 700; }
-    .table-wrap { overflow-x: auto; }
-    .batch-table {
-      width: 100%; border-collapse: collapse; background: var(--card);
-      border-radius: 12px; overflow: hidden;
-    }
-    .batch-table th, .batch-table td {
-      padding: 12px 14px; border-bottom: 1px solid #334155;
-      text-align: left; font-size: .9rem;
-    }
-    .batch-table th { background: #0f172a; color: var(--muted); font-weight: 600; }
-    .batch-table tbody tr { cursor: pointer; transition: background 0.25s ease, transform 0.2s ease; }
-    .batch-table tbody tr:hover { background: rgba(139, 92, 246, 0.15); transform: scale(1.005); }
-
-    .score-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-weight: 700; font-size: .82rem; }
-    .pill-green { background: #dcfce7; color: #166534; }
-    .pill-amber { background: #fef3c7; color: #92400e; }
-    .pill-red { background: #fee2e2; color: #991b1b; }
-
-    .detail-panel h2 { font-size: 1.2rem; margin-bottom: 12px; color: var(--text); }
-    .score-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
-    .score-card {
-      flex: 1; min-width: 180px; text-align: center; margin-bottom: 0;
-      display: flex; flex-direction: column; gap: 6px; justify-content: center;
-    }
-    .score-label { color: var(--muted); font-size: .82rem; font-weight: 600; }
-    .score-value { font-size: 3rem; font-weight: 800; display: inline-block; }
-    .score-badge {
-      display: inline-block; padding: 4px 14px; border-radius: 999px;
-      font-size: .82rem; font-weight: 700; background: #c8d8e4; color: #333;
-    }
-    .score-card.green .score-value { color: var(--green); }
-    .score-card.green .score-badge { background: #dcfce7; color: #166534; }
-    .score-card.amber .score-value { color: var(--amber); }
-    .score-card.amber .score-badge { background: #fef3c7; color: #92400e; }
-    .score-card.red .score-value { color: var(--red); }
-    .score-card.red .score-badge { background: #fee2e2; color: #991b1b; }
-
-    @keyframes pulseScore { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
-    .score-card.green .score-value,
-    .score-card.amber .score-value,
-    .score-card.red .score-value { animation: pulseScore 2s infinite ease-in-out; }
-
-    .mini-cards { display: flex; gap: 10px; flex-wrap: wrap; flex: 2; }
-    .mini-card {
-      flex: 1; min-width: 110px; margin-bottom: 0; text-align: center;
-      display: flex; flex-direction: column; justify-content: center; padding: 14px;
-    }
-    .mini-label { color: var(--muted); font-size: .78rem; font-weight: 600; }
-    .mini-value { font-size: 1rem; font-weight: 700; margin-top: 4px; }
-
-    .result-table { width: 100%; border-collapse: collapse; }
-    .result-table th, .result-table td {
-      padding: 10px 12px; border-bottom: 1px solid #334155;
-      text-align: left; font-size: .88rem;
-    }
-    .result-table th { color: var(--muted); background: #0f172a; }
-    .sev-safe { color: var(--green); font-weight: 700; }
-    .sev-medium { color: var(--amber); font-weight: 700; }
-    .sev-high { color: var(--red); font-weight: 700; }
-    .sev-critical { color: #fff; background: var(--red); padding: 2px 8px; border-radius: 6px; }
-
-    .raw-toggle pre {
-      background: #0f172a; padding: 14px; border-radius: 10px;
-      overflow-x: auto; font-size: .82rem; color: #cbd5e1; margin-top: 10px;
-      font-family: 'Courier New', monospace; white-space: pre-wrap;
-    }
-
-    .hidden { display: none !important; }
-    .error {
-      background: #fee2e2; color: #991b1b; padding: 14px;
-      border-radius: 10px; text-align: center; font-weight: 600; margin-bottom: 16px;
-    }
-
-    @keyframes slideUpFade { from { opacity: 0; transform: translateY(25px); } to { opacity: 1; transform: translateY(0); } }
-    .animate-in { animation: slideUpFade 0.5s ease-out forwards; }
-
-    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
-    .input-card { animation: fadeSlideUp 0.7s ease-out 0.15s forwards; opacity: 0; }
-
-    @media (max-width: 950px) {
-      .layout-wrap { flex-direction: column; }
-      .sidebar { width: 100%; order: 0; }
-    }
-    @media (max-width: 600px) {
-      .score-row { flex-direction: column; }
-      .options-row { flex-direction: column; align-items: flex-start; }
-      .navbar { flex-direction: column; gap: 10px; padding: 12px 16px; }
-    }
-
-    body::before, body::after {
-      content: ''; position: fixed; width: 380px; height: 380px; border-radius: 50%;
-      filter: blur(110px); opacity: 0.28; z-index: -1; pointer-events: none;
-    }
-    body::before { background: #8b5cf6; top: -80px; left: -80px; animation: floatGlow 12s ease-in-out infinite alternate; }
-    body::after { background: #52ab98; bottom: -80px; right: -80px; animation: floatGlow 15s ease-in-out infinite alternate-reverse; }
-    @keyframes floatGlow {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(60px, 40px) scale(1.2); }
-    }
-    .sidebar {
-      position: relative;
-      overflow: hidden;
-      z-index: 1;
-      border-radius: 14px;
-      animation: fadeSlideUp 0.7s ease-out 0.2s backwards;
-    }
-
-    .sidebar::before {
-      content: '';
-      position: absolute;
-      top: -50%;
-      left: -50%;
-      width: 200%;
-      height: 200%;
-      background: conic-gradient(transparent, transparent, var(--purple), var(--purple), transparent);
-      animation: rotateGlow 4s linear infinite;
-      z-index: -2;
-    }
-
-    .sidebar::after {
-      content: '';
-      position: absolute;
-      inset: 2.5px;
-      background: var(--card);
-      border-radius: 12px;
-      z-index: -1;
-    }
-
-    .sidebar > * {
-      position: relative;
-      z-index: 1;
-    }
-
-    .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
-      display: flex; align-items: center; justify-content: center;
-      z-index: 200; opacity: 0; pointer-events: none; transition: opacity .25s;
-    }
-    .modal-overlay.open { opacity: 1; pointer-events: auto; }
-
-    .login-modal {
-      background: #1f232b; border: 1px solid #3a4150; border-radius: 10px;
-      width: 92%; max-width: 680px; padding: 0; overflow: hidden;
-      transform: translateY(20px); transition: transform .25s;
-    }
-    .modal-overlay.open .login-modal { transform: translateY(0); }
-
-    .login-modal-header {
-      padding: 18px; text-align: center; font-size: 1.15rem; font-weight: 700;
-      border-bottom: 1px solid #3a4150; color: #fff;
-    }
-    .login-modal-body { padding: 24px 34px 30px; }
-    .login-sub { text-align: center; color: #cbd5e1; font-size: .9rem; margin-bottom: 20px; }
-
-    .social-row { display: flex; gap: 14px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
-    .social-btn {
-      display: flex; align-items: center; gap: 10px; padding: 10px 18px;
-      border-radius: 4px; font-weight: 700; font-size: .9rem; cursor: pointer;
-      border: 2px solid transparent; min-width: 230px; justify-content: center;
-    }
-    .fb-btn { background: #1f232b; color: #fff; border-color: #1877f2; }
-    .fb-btn:hover { background: #1877f2; }
-    .google-btn { background: #4285f4; color: #fff; }
-    .google-btn:hover { background: #3367d6; }
-
-    .login-divider { height: 1px; background: #3a4150; margin: 10px 0 20px; }
-
-    .login-field { margin-bottom: 14px; }
-    .login-field label { display: block; font-weight: 700; font-size: .9rem; margin-bottom: 6px; color: #fff; }
-    .input-wrap { display: flex; align-items: center; border: 1px solid #4b5563; background: #2b303b; border-radius: 2px; overflow: hidden; }
-    .input-wrap span.ico { padding: 10px 12px; color: #4a90e2; font-size: 1rem; border-right: 1px solid #4b5563; }
-    .input-wrap input { flex: 1; background: transparent; border: none; outline: none; color: #fff; padding: 10px 12px; font-size: .92rem; }
-    .input-wrap .eye { padding: 10px 12px; cursor: pointer; color: #9ca3af; }
-
-    .forgot-row { text-align: right; margin-top: -6px; margin-bottom: 14px; }
-    .forgot-row a { color: #ef4444; font-size: .85rem; text-decoration: none; font-weight: 600; }
-
-    .keep-row { display: flex; align-items: center; gap: 8px; font-size: .85rem; margin-bottom: 16px; color: #cbd5e1; }
-
-    .captcha-box {
-      background: #f9f9f9; color: #222; width: 290px; padding: 12px 14px;
-      border-radius: 4px; display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 18px; font-size: .85rem;
-    }
-    .captcha-left { display: flex; align-items: center; gap: 10px; }
-    .captcha-left input { width: 22px; height: 22px; }
-    .captcha-right { text-align: center; font-size: .7rem; color: #555; }
-
-    .login-submit-btn {
-      width: 100%; background: #1f232b; color: #fff; border: 1px solid #4a90e2;
-      padding: 12px; font-weight: 700; font-size: 1rem; cursor: pointer;
-      border-radius: 3px; transition: background .2s;
-    }
-    .login-submit-btn:hover { background: #4a90e2; }
-
-    .register-line { margin-top: 18px; font-size: .9rem; color: #cbd5e1; font-weight: 600; }
-    .register-line span { color: #3b82f6; cursor: pointer; }
-    .modal-close { position: absolute; top: 16px; right: 20px; font-size: 1.4rem; cursor: pointer; color: #94a3b8; }
-
-    .hotline-widget {
-      position: fixed; bottom: 24px; right: 24px; z-index: 80;
-      display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
-    }
-    .hotline-box {
-      background: var(--card); border: 1px solid #334155; border-radius: 12px;
-      padding: 12px 16px; width: 230px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.45); font-size: .85rem;
-    }
-    .hotline-box strong { color: var(--accent); display: block; margin-bottom: 4px; }
-    .hotline-box a { color: #fff; text-decoration: none; font-weight: 600; }
-    .ai-float-btn {
-      background: linear-gradient(135deg, #8b5cf6, #52ab98);
-      color: #fff; border: none; border-radius: 999px;
-      padding: 12px 18px; font-weight: 700; cursor: pointer;
-      box-shadow: 0 8px 20px rgba(139, 92, 246, 0.45);
-      display: flex; align-items: center; gap: 8px; transition: transform .2s;
-    }
-    .ai-float-btn:hover { transform: scale(1.06); }
-
-    .footer {
-      text-align: center; padding: 20px; margin-top: 40px;
-      border-top: 1px solid #1e293b; color: var(--muted); font-size: .85rem;
-    }
-    .footer a { color: var(--accent); text-decoration: none; margin: 0 8px; }
-
-    .result-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
-    .res-btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 10px 18px; border-radius: 6px; font-weight: 600; font-size: .9rem;
-      cursor: pointer; border: none; color: #fff;
-      transition: transform .15s, opacity .15s;
-    }
-    .res-btn:hover { transform: translateY(-2px); opacity: .92; }
-    .res-btn.blue { background: #2563eb; }
-    .res-btn.dark { background: #334155; }
-    .res-btn.purple { background: #6d28d9; }
-
-    /* === AI Chat Widget === */
-    .ai-chat-box {
-      position: fixed; bottom: 90px; right: 24px; width: 320px;
-      background: var(--card); border: 1px solid #334155; border-radius: 12px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.5); z-index: 90;
-      display: flex; flex-direction: column; overflow: hidden;
-    }
-    .ai-chat-box.hidden { display: none !important; }
-    .ai-chat-header {
-      background: linear-gradient(135deg, #8b5cf6, #52ab98);
-      padding: 10px 14px; font-weight: 700;
-      display: flex; justify-content: space-between; color: #fff;
-    }
-    .ai-chat-messages {
-      max-height: 260px; overflow-y: auto; padding: 12px; font-size: .85rem;
-      display: flex; flex-direction: column; gap: 8px;
-    }
-    .ai-msg-user {
-      align-self: flex-end; background: #2563eb;
-      padding: 6px 10px; border-radius: 8px; max-width: 80%;
-    }
-    .ai-msg-bot {
-      align-self: flex-start; background: #334155;
-      padding: 6px 10px; border-radius: 8px; max-width: 80%;
-    }
-    .ai-chat-input { display: flex; border-top: 1px solid #334155; }
-    .ai-chat-input input {
-      flex: 1; background: #0f172a; border: none; color: #fff;
-      padding: 10px; outline: none;
-    }
-    .ai-chat-input button {
-      background: var(--accent); color: #fff; border: none;
-      padding: 10px 14px; font-weight: 700; cursor: pointer;
-    }
-        /* === QR Scanner === */
-    .qr-float-btn {
-      position: fixed; bottom: 24px; left: 24px; z-index: 80;
-      background: linear-gradient(135deg, #2563eb, #8b5cf6);
-      color: #fff; border: none; border-radius: 999px;
-      padding: 12px 18px; font-weight: 700; cursor: pointer;
-      box-shadow: 0 8px 20px rgba(37,99,235,0.45);
-      display: flex; align-items: center; gap: 8px; transition: transform .2s;
-    }
-    .qr-float-btn:hover { transform: scale(1.06); }
-
-
-        /* === Community Reviews === */
-    .review-section {
-      margin-top: 24px;
-      padding-top: 18px;
-      border-top: 1px solid #334155;
-    }
-    .review-section h3 {
-      font-size: 1.1rem;
-      margin-bottom: 10px;
-      color: var(--text);
-    }
-    .review-summary {
-      font-size: .9rem;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
-    .review-form {
-      background: #0f172a;
-      padding: 14px;
-      border-radius: 10px;
-      margin-bottom: 14px;
-    }
-    .review-vote-btns {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    .vote-btn {
-      flex: 1;
-      padding: 9px;
-      border-radius: 8px;
-      font-weight: 700;
-      cursor: pointer;
-      border: none;
-      color: #fff;
-      transition: transform .15s;
-    }
-    .vote-btn.scam { background: #b91c1c; }
-    .vote-btn.safe { background: #166534; }
-    .vote-btn:hover { transform: translateY(-2px); }
-    .vote-btn.active { outline: 3px solid var(--accent); }
-    .review-form textarea {
-      width: 100%;
-      min-height: 60px;
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #fff;
-      font-family: inherit;
-      font-size: .9rem;
-      resize: vertical;
-      margin-bottom: 10px;
-    }
-    .review-submit-btn {
-      width: 100%;
-      padding: 10px;
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .review-submit-btn:hover { background: #439682; }
-    .review-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .review-item {
-      background: #0f172a;
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: .85rem;
-      border-left: 3px solid #334155;
-    }
-    .review-item.scam { border-left-color: #ef4444; }
-    .review-item.safe { border-left-color: #22c55e; }
-    .review-item .meta {
-      color: var(--muted);
-      font-size: .78rem;
-      margin-bottom: 4px;
-    }
-    .review-item .vote-label {
-      font-weight: 700;
-      margin-right: 6px;
-    }
-    .review-item .vote-label.scam { color: #ef4444; }
-    .review-item .vote-label.safe { color: #22c55e; }
-
-        /* === Professional Toast Notification === */
-    .toast-container {
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .toast {
-      background: rgba(30, 41, 59, 0.95);
-      backdrop-filter: blur(8px);
-      color: #fff;
-      border-left: 4px solid var(--accent);
-      padding: 14px 20px;
-      border-radius: 12px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
-      font-size: .9rem;
-      font-weight: 600;
-      min-width: 260px;
-      max-width: 360px;
-      animation: slideInRight 0.4s ease-out forwards;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .toast.success { border-left-color: #22c55e; }
-    .toast.error { border-left-color: #ef4444; }
-    .toast.warning { border-left-color: #f59e0b; }
-    .toast.hide {
-      animation: slideOutRight 0.3s ease-in forwards;
-    }
-    @keyframes slideInRight {
-      from { transform: translateX(400px); opacity: 0; }
-      to { transform: translateX(0); opacity: 1; }
-    }
-    @keyframes slideOutRight {
-      from { transform: translateX(0); opacity: 1; }
-      to { transform: translateX(400px); opacity: 0; }
-    }
-
-        /* === Navbar Dropdown Menu === */
-    .menu-wrapper {
-      position: relative;
-    }
-    .menu-toggle-btn {
-      background: transparent;
-      border: 1px solid #475569;
-      color: #e2e8f0;
-      font-size: 1.3rem;
-      padding: 6px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: background .2s, transform .2s;
-    }
-    .menu-toggle-btn:hover {
-      background: #334155;
-      transform: translateY(-2px);
-    }
-    .nav-dropdown {
-      position: absolute;
-      top: 48px;
-      right: 0;
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 8px 0;
-      min-width: 180px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.5);
-      opacity: 0;
-      transform: translateY(-10px) scale(0.96);
-      pointer-events: none;
-      transform-origin: top right;
-      transition: opacity .2s ease, transform .2s ease;
-      z-index: 100;
-    }
-    .nav-dropdown.open {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      pointer-events: auto;
-    }
-    .nav-dropdown a {
-      display: block;
-      padding: 10px 18px;
-      color: #e2e8f0;
-      text-decoration: none;
-      font-size: .9rem;
-      font-weight: 500;
-      transition: background .15s, color .15s;
-    }
-    .nav-dropdown a:hover {
-      background: rgba(82, 171, 152, 0.15);
-      color: #fff;
-    }
-
-        /* === Mobile Navbar Layout === */
-    @media (max-width: 600px) {
-      .navbar {
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-        padding: 12px 16px;
-      }
-      .nav-left {
-        flex: 1;
-      }
-      .navbar .logo {
-        font-size: 1rem;
-        letter-spacing: 0.5px;
-      }
-      .nav-right {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-      .menu-wrapper {
-        order: -1; /* ☰ বাটন বামে */
-      }
-      .auth-pill {
-        order: 1; /* Logout ডানে */
-      }
-    }
-
-        /* === Trust Score Breakdown === */
-    .score-breakdown {
-      margin-top: 20px;
-      padding: 16px;
-      background: #0f172a;
-      border-radius: 10px;
-      border: 1px solid #334155;
-    }
-    .score-breakdown h3 {
-      font-size: 1rem;
-      color: var(--accent);
-      margin-bottom: 12px;
-      border-bottom: 1px solid #334155;
-      padding-bottom: 6px;
-    }
-    .breakdown-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .breakdown-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: .88rem;
-      padding: 6px 10px;
-      border-radius: 6px;
-      background: #1e293b;
-    }
-    .breakdown-item .label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--text);
-    }
-    .breakdown-item .points {
-      font-weight: 700;
-    }
-    .breakdown-item.positive .points { color: #22c55e; }
-    .breakdown-item.negative .points { color: #ef4444; }
-    .breakdown-item.neutral .points { color: #94a3b8; }
-
+    :root { --bg:#0f172a; --card:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --accent:#52ab98; --green:#22c55e; --amber:#f59e0b; --red:#ef4444; --purple:#8b5cf6; }
+    body { font-family:'Inter',sans-serif; background:var(--bg); color:#fff; min-height:100vh; padding-bottom:60px; -webkit-font-smoothing:antialiased; }
+    .navbar { display:flex; justify-content:space-between; align-items:center; background:#0b132b; padding:14px 30px; border-bottom:1px solid #1e293b; position:sticky; top:0; z-index:60; }
+    .navbar .logo { font-size:1.3rem; font-weight:800; color:#fff; letter-spacing:1px; display:flex; align-items:center; gap:8px; text-transform:uppercase; }
+    .navbar .logo span.shield { filter:drop-shadow(0 0 8px rgba(82,171,152,0.8)); }
+    .navbar .nav-right { display:flex; align-items:center; gap:18px; }
+    .navbar .nav-right a { color:#cbd5e1; text-decoration:none; font-size:.92rem; font-weight:500; transition:color .2s; }
+    .navbar .nav-right a:hover { color:var(--accent); }
+    .auth-pill { background:#334155; color:#e2e8f0; border:1px solid #475569; padding:7px 14px; border-radius:999px; font-weight:700; font-size:.85rem; cursor:pointer; transition:background .2s,transform .2s; }
+    .auth-pill:hover { background:#475569; transform:translateY(-2px); }
+    .layout-wrap { display:flex; gap:20px; max-width:1350px; margin:20px auto; padding:0 20px; }
+    .container { flex:1; max-width:100%; margin:0; padding:0; }
+    .sidebar { width:250px; flex-shrink:0; background:var(--card); border-radius:12px; padding:18px; height:fit-content; box-shadow:0 8px 24px rgba(0,0,0,0.3); order:2; position:relative; overflow:hidden; z-index:1; animation:fadeSlideUp 0.7s ease-out 0.2s backwards; }
+    .sidebar::before { content:''; position:absolute; top:-50%; left:-50%; width:200%; height:200%; background:conic-gradient(transparent,transparent,var(--purple),var(--purple),transparent); animation:rotateGlow 4s linear infinite; z-index:-2; }
+    .sidebar::after { content:''; position:absolute; inset:2.5px; background:var(--card); border-radius:12px; z-index:-1; }
+    .sidebar > * { position:relative; z-index:1; }
+    .sidebar h3 { font-size:1rem; margin-bottom:10px; color:var(--accent); border-bottom:1px solid #334155; padding-bottom:6px; }
+    .sidebar ul { list-style:none; margin-bottom:16px; }
+    .sidebar ul li { padding:8px 6px; font-size:.88rem; color:var(--text); cursor:pointer; border-radius:6px; transition:background .2s; }
+    .sidebar ul li:hover { background:rgba(139,92,246,0.15); color:#fff; }
+    .sidebar .tool-item { padding:0; cursor:default; list-style:none; }
+    .sidebar .tool-item:hover { background:transparent; }
+    .sidebar .tool-trigger { width:100%; display:flex; justify-content:space-between; align-items:center; background:transparent; border:0; color:var(--text); padding:8px 6px; font-size:.88rem; cursor:pointer; border-radius:6px; transition:background .2s,color .2s; text-align:left; }
+    .sidebar .tool-trigger:hover { background:rgba(139,92,246,0.15); color:#fff; }
+    .sidebar .chev { transition:transform .2s; font-size:.85rem; color:var(--muted); }
+    .sidebar .tool-item.open > .tool-trigger .chev { transform:rotate(180deg); color:var(--accent); }
+    .sidebar .tool-submenu { display:none; flex-direction:column; gap:4px; padding:4px 0 6px 12px; margin:2px 0 6px 6px; border-left:1px solid #334155; }
+    .sidebar .tool-item.open > .tool-submenu { display:flex; }
+    .sidebar .tool-submenu button { background:#0f172a; border:1px solid #334155; color:#cbd5e1; padding:6px 8px; border-radius:6px; font-size:.8rem; text-align:left; cursor:pointer; transition:background .15s,color .15s; }
+    .sidebar .tool-submenu button:hover { background:rgba(82,171,152,0.18); color:#fff; border-color:var(--accent); }
+    .sidebar .sidebar-heading-trigger { padding:6px 4px; border-bottom:1px solid #334155; border-radius:0; margin-bottom:6px; }
+    .sidebar .sidebar-heading-trigger h3 { margin:0; border:0; padding:0; font-size:1rem; color:var(--accent); }
+    .sidebar .nested-tools { list-style:none; margin:0; padding:0; }
+    .sidebar .nested-tools .tool-submenu { margin-left:8px; }
+    .panel, .score-card, .mini-card, .result-table, .raw-toggle, .detail-panel { background:var(--card); color:var(--text); border-radius:14px; padding:22px; margin-bottom:20px; box-shadow:0 8px 24px rgba(0,0,0,0.35); }
+    .input-card { position:relative; overflow:hidden; z-index:1; }
+    @keyframes rotateGlow { 0%{transform:rotate(0deg);} 100%{transform:rotate(360deg);} }
+    .input-card::before { content:''; position:absolute; top:-50%; left:-50%; width:200%; height:200%; background:conic-gradient(transparent,transparent,var(--purple),var(--purple),transparent); animation:rotateGlow 4s linear infinite; z-index:-2; }
+    .input-card::after { content:''; position:absolute; inset:3px; background:var(--card); border-radius:12px; z-index:-1; }
+    .textarea-wrap { position:relative; margin-bottom:12px; }
+    textarea#urlInput { width:100%; min-height:150px; resize:vertical; padding:14px; padding-top:55px; border-radius:10px; border:1px solid #334155; background:#0f172a; color:#e2e8f0; font-size:.95rem; font-family:inherit; line-height:1.5; }
+    textarea#urlInput:focus { outline:2px solid var(--accent); }
+    .paste-btn { position:absolute; top:12px; left:12px; background:#334155; color:#e2e8f0; border:1px solid #475569; padding:6px 12px; border-radius:8px; font-size:.82rem; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:6px; box-shadow:0 2px 6px rgba(0,0,0,0.08); z-index:2; transition:background .15s,transform .15s; }
+    .paste-btn:hover { background:#475569; }
+    .paste-btn:active { transform:scale(0.95); }
+    .options-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding:12px 0; border-top:1px solid #334155; border-bottom:1px solid #334155; margin-bottom:14px; font-size:.88rem; }
+    .check-group { display:flex; gap:16px; flex-wrap:wrap; align-items:center; }
+    .check-group label { display:flex; align-items:center; gap:6px; cursor:pointer; color:var(--text); }
+    .switch-wrap { display:flex; align-items:center; gap:8px; font-weight:600; color:var(--text); }
+    .switch { position:relative; width:42px; height:22px; background:#475569; border-radius:999px; cursor:pointer; transition:background .2s; }
+    .switch::after { content:''; position:absolute; top:3px; left:3px; width:16px; height:16px; background:#fff; border-radius:50%; transition:transform .2s; }
+    input[type="checkbox"].toggle-input { display:none; }
+    input[type="checkbox"].toggle-input:checked + .switch { background:var(--accent); }
+    input[type="checkbox"].toggle-input:checked + .switch::after { transform:translateX(20px); }
+    .action-row { text-align:center; }
+    #analyzeBtn { position:relative; overflow:hidden; z-index:1; background:var(--accent); color:#fff; border:none; padding:12px 32px; border-radius:10px; font-weight:700; font-size:1rem; cursor:pointer; transition:transform 0.2s ease, box-shadow 0.2s ease; }
+    #analyzeBtn:hover { transform:scale(1.05) translateY(-2px); box-shadow:0 8px 20px rgba(82,171,152,0.4); }
+    #analyzeBtn:active { transform:scale(0.97); }
+    #analyzeBtn:disabled { opacity:.6; cursor:not-allowed; }
+    #analyzeBtn::before { content:''; position:absolute; top:-50%; left:-50%; width:200%; height:200%; background:conic-gradient(transparent,transparent,#a855f7,#a855f7,transparent); animation:rotateGlow 3s linear infinite; z-index:-2; }
+    #analyzeBtn::after { content:''; position:absolute; inset:3px; background:var(--accent); border-radius:7px; z-index:-1; }
+    .hint { color:var(--muted); font-size:.85rem; margin-top:8px; }
+    #loading { text-align:center; padding:30px 0; }
+    .spinner { width:44px; height:44px; border:4px solid #334155; border-top-color:var(--accent); border-radius:50%; margin:0 auto 14px; animation:spin 1s linear infinite; }
+    @keyframes spin { to{transform:rotate(360deg);} }
+    .progress-bar { width:260px; height:6px; background:#334155; border-radius:999px; margin:14px auto 0; overflow:hidden; }
+    #progressFill { height:100%; width:0%; background:linear-gradient(90deg,var(--purple),var(--accent)); transition:width .3s; }
+    .batch-title { color:#fff; margin:10px 0; font-size:1.25rem; font-weight:700; }
+    .table-wrap { overflow-x:auto; }
+    .batch-table { width:100%; border-collapse:collapse; background:var(--card); border-radius:12px; overflow:hidden; }
+    .batch-table th, .batch-table td { padding:12px 14px; border-bottom:1px solid #334155; text-align:left; font-size:.9rem; }
+    .batch-table th { background:#0f172a; color:var(--muted); font-weight:600; }
+    .batch-table tbody tr { cursor:pointer; transition:background 0.25s ease, transform 0.2s ease; }
+    .batch-table tbody tr:hover { background:rgba(139,92,246,0.15); transform:scale(1.005); }
+    .score-pill { display:inline-block; padding:3px 10px; border-radius:999px; font-weight:700; font-size:.82rem; }
+    .pill-green { background:#dcfce7; color:#166534; }
+    .pill-amber { background:#fef3c7; color:#92400e; }
+    .pill-red { background:#fee2e2; color:#991b1b; }
+    .detail-panel h2 { font-size:1.2rem; margin-bottom:12px; color:var(--text); }
+    .score-row { display:flex; gap:16px; flex-wrap:wrap; margin-bottom:16px; }
+    .score-card { flex:1; min-width:180px; text-align:center; margin-bottom:0; display:flex; flex-direction:column; gap:6px; justify-content:center; }
+    .score-label { color:var(--muted); font-size:.82rem; font-weight:600; }
+    .score-value { font-size:3rem; font-weight:800; display:inline-block; }
+    .score-badge { display:inline-block; padding:4px 14px; border-radius:999px; font-size:.82rem; font-weight:700; background:#c8d8e4; color:#333; }
+    .score-card.green .score-value { color:var(--green); }
+    .score-card.green .score-badge { background:#dcfce7; color:#166534; }
+    .score-card.amber .score-value { color:var(--amber); }
+    .score-card.amber .score-badge { background:#fef3c7; color:#92400e; }
+    .score-card.red .score-value { color:var(--red); }
+    .score-card.red .score-badge { background:#fee2e2; color:#991b1b; }
+    @keyframes pulseScore { 0%,100%{transform:scale(1);} 50%{transform:scale(1.06);} }
+    .score-card.green .score-value, .score-card.amber .score-value, .score-card.red .score-value { animation:pulseScore 2s infinite ease-in-out; }
+    .mini-cards { display:flex; gap:10px; flex-wrap:wrap; flex:2; }
+    .mini-card { flex:1; min-width:110px; margin-bottom:0; text-align:center; display:flex; flex-direction:column; justify-content:center; padding:14px; }
+    .mini-label { color:var(--muted); font-size:.78rem; font-weight:600; }
+    .mini-value { font-size:1rem; font-weight:700; margin-top:4px; }
+    .result-table { width:100%; border-collapse:collapse; }
+    .result-table th, .result-table td { padding:10px 12px; border-bottom:1px solid #334155; text-align:left; font-size:.88rem; }
+    .result-table th { color:var(--muted); background:#0f172a; }
+    .sev-safe { color:var(--green); font-weight:700; }
+    .sev-medium { color:var(--amber); font-weight:700; }
+    .sev-high { color:var(--red); font-weight:700; }
+    .sev-critical { color:#fff; background:var(--red); padding:2px 8px; border-radius:6px; }
+    .raw-toggle pre { background:#0f172a; padding:14px; border-radius:10px; overflow-x:auto; font-size:.82rem; color:#cbd5e1; margin-top:10px; font-family:'Courier New',monospace; white-space:pre-wrap; }
+    .hidden { display:none !important; }
+    .error { background:#fee2e2; color:#991b1b; padding:14px; border-radius:10px; text-align:center; font-weight:600; margin-bottom:16px; }
+    @keyframes slideUpFade { from{opacity:0; transform:translateY(25px);} to{opacity:1; transform:translateY(0);} }
+    .animate-in { animation:slideUpFade 0.5s ease-out forwards; }
+    @keyframes fadeSlideUp { from{opacity:0; transform:translateY(30px);} to{opacity:1; transform:translateY(0);} }
+    .input-card { animation:fadeSlideUp 0.7s ease-out 0.15s forwards; opacity:0; }
+    @media (max-width:950px){ .layout-wrap{flex-direction:column;} .sidebar{width:100%; order:0;} }
+    @media (max-width:600px){ .score-row{flex-direction:column;} .options-row{flex-direction:column; align-items:flex-start;} .navbar{flex-direction:column; gap:10px; padding:12px 16px;} }
+    body::before, body::after { content:''; position:fixed; width:380px; height:380px; border-radius:50%; filter:blur(110px); opacity:0.28; z-index:-1; pointer-events:none; }
+    body::before { background:#8b5cf6; top:-80px; left:-80px; animation:floatGlow 12s ease-in-out infinite alternate; }
+    body::after { background:#52ab98; bottom:-80px; right:-80px; animation:floatGlow 15s ease-in-out infinite alternate-reverse; }
+    @keyframes floatGlow { 0%{transform:translate(0,0) scale(1);} 100%{transform:translate(60px,40px) scale(1.2);} }
+    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.75); display:flex; align-items:center; justify-content:center; z-index:200; opacity:0; pointer-events:none; transition:opacity .25s; }
+    .modal-overlay.open { opacity:1; pointer-events:auto; }
+    .login-modal { background:#1f232b; border:1px solid #3a4150; border-radius:10px; width:92%; max-width:680px; padding:0; overflow:hidden; transform:translateY(20px); transition:transform .25s; }
+    .modal-overlay.open .login-modal { transform:translateY(0); }
+    .login-modal-header { padding:18px; text-align:center; font-size:1.15rem; font-weight:700; border-bottom:1px solid #3a4150; color:#fff; }
+    .login-modal-body { padding:24px 34px 30px; }
+    .login-sub { text-align:center; color:#cbd5e1; font-size:.9rem; margin-bottom:20px; }
+    .social-row { display:flex; gap:14px; justify-content:center; margin-bottom:20px; flex-wrap:wrap; }
+    .social-btn { display:flex; align-items:center; gap:10px; padding:10px 18px; border-radius:4px; font-weight:700; font-size:.9rem; cursor:pointer; border:2px solid transparent; min-width:230px; justify-content:center; }
+    .fb-btn { background:#1f232b; color:#fff; border-color:#1877f2; }
+    .fb-btn:hover { background:#1877f2; }
+    .google-btn { background:#4285f4; color:#fff; }
+    .google-btn:hover { background:#3367d6; }
+    .login-divider { height:1px; background:#3a4150; margin:10px 0 20px; }
+    .login-field { margin-bottom:14px; }
+    .login-field label { display:block; font-weight:700; font-size:.9rem; margin-bottom:6px; color:#fff; }
+    .input-wrap { display:flex; align-items:center; border:1px solid #4b5563; background:#2b303b; border-radius:2px; overflow:hidden; }
+    .input-wrap span.ico { padding:10px 12px; color:#4a90e2; font-size:1rem; border-right:1px solid #4b5563; }
+    .input-wrap input { flex:1; background:transparent; border:none; outline:none; color:#fff; padding:10px 12px; font-size:.92rem; }
+    .forgot-row { text-align:right; margin-top:-6px; margin-bottom:14px; }
+    .forgot-row a { color:#ef4444; font-size:.85rem; text-decoration:none; font-weight:600; }
+    .keep-row { display:flex; align-items:center; gap:8px; font-size:.85rem; margin-bottom:16px; color:#cbd5e1; }
+    .captcha-box { background:#f9f9f9; color:#222; width:290px; padding:12px 14px; border-radius:4px; display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; font-size:.85rem; }
+    .captcha-left { display:flex; align-items:center; gap:10px; }
+    .captcha-left input { width:22px; height:22px; }
+    .captcha-right { text-align:center; font-size:.7rem; color:#555; }
+    .login-submit-btn { width:100%; background:#1f232b; color:#fff; border:1px solid #4a90e2; padding:12px; font-weight:700; font-size:1rem; cursor:pointer; border-radius:3px; transition:background .2s; }
+    .login-submit-btn:hover { background:#4a90e2; }
+    .register-line { margin-top:18px; font-size:.9rem; color:#cbd5e1; font-weight:600; }
+    .register-line span { color:#3b82f6; cursor:pointer; }
+    .modal-close { position:absolute; top:16px; right:20px; font-size:1.4rem; cursor:pointer; color:#94a3b8; }
+    .hotline-widget { position:fixed; bottom:24px; right:24px; z-index:80; display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+    .ai-float-btn { background:linear-gradient(135deg,#8b5cf6,#52ab98); color:#fff; border:none; border-radius:999px; padding:12px 18px; font-weight:700; cursor:pointer; box-shadow:0 8px 20px rgba(139,92,246,0.45); display:flex; align-items:center; gap:8px; transition:transform .2s; }
+    .ai-float-btn:hover { transform:scale(1.06); }
+    .footer { text-align:center; padding:20px; margin-top:40px; border-top:1px solid #1e293b; color:var(--muted); font-size:.85rem; }
+    .footer a { color:var(--accent); text-decoration:none; margin:0 8px; }
+    .result-actions { display:flex; gap:12px; flex-wrap:wrap; margin-top:18px; }
+    .res-btn { display:inline-flex; align-items:center; gap:8px; padding:10px 18px; border-radius:6px; font-weight:600; font-size:.9rem; cursor:pointer; border:none; color:#fff; transition:transform .15s,opacity .15s; }
+    .res-btn:hover { transform:translateY(-2px); opacity:.92; }
+    .res-btn.blue { background:#2563eb; }
+    .res-btn.dark { background:#334155; }
+    .res-btn.purple { background:#6d28d9; }
+    .ai-chat-box { position:fixed; bottom:90px; right:24px; width:320px; background:var(--card); border:1px solid #334155; border-radius:12px; box-shadow:0 12px 32px rgba(0,0,0,0.5); z-index:90; display:flex; flex-direction:column; overflow:hidden; }
+    .ai-chat-box.hidden { display:none !important; }
+    .ai-chat-header { background:linear-gradient(135deg,#8b5cf6,#52ab98); padding:10px 14px; font-weight:700; display:flex; justify-content:space-between; color:#fff; }
+    .ai-chat-messages { max-height:260px; overflow-y:auto; padding:12px; font-size:.85rem; display:flex; flex-direction:column; gap:8px; }
+    .ai-msg-user { align-self:flex-end; background:#2563eb; padding:6px 10px; border-radius:8px; max-width:80%; }
+    .ai-msg-bot { align-self:flex-start; background:#334155; padding:6px 10px; border-radius:8px; max-width:80%; }
+    .ai-chat-input { display:flex; border-top:1px solid #334155; }
+    .ai-chat-input input { flex:1; background:#0f172a; border:none; color:#fff; padding:10px; outline:none; }
+    .ai-chat-input button { background:var(--accent); color:#fff; border:none; padding:10px 14px; font-weight:700; cursor:pointer; }
+    .qr-float-btn { position:fixed; bottom:24px; left:24px; z-index:80; background:linear-gradient(135deg,#2563eb,#8b5cf6); color:#fff; border:none; border-radius:999px; padding:12px 18px; font-weight:700; cursor:pointer; box-shadow:0 8px 20px rgba(37,99,235,0.45); display:flex; align-items:center; gap:8px; transition:transform .2s; }
+    .qr-float-btn:hover { transform:scale(1.06); }
+    .review-section { margin-top:24px; padding-top:18px; border-top:1px solid #334155; }
+    .review-section h3 { font-size:1.1rem; margin-bottom:10px; color:var(--text); }
+    .review-summary { font-size:.9rem; color:var(--muted); margin-bottom:14px; }
+    .review-form { background:#0f172a; padding:14px; border-radius:10px; margin-bottom:14px; }
+    .review-vote-btns { display:flex; gap:10px; margin-bottom:10px; }
+    .vote-btn { flex:1; padding:9px; border-radius:8px; font-weight:700; cursor:pointer; border:none; color:#fff; transition:transform .15s; }
+    .vote-btn.scam { background:#b91c1c; }
+    .vote-btn.safe { background:#166534; }
+    .vote-btn:hover { transform:translateY(-2px); }
+    .vote-btn.active { outline:3px solid var(--accent); }
+    .review-form textarea { width:100%; min-height:60px; padding:10px; border-radius:8px; border:1px solid #334155; background:#1e293b; color:#fff; font-family:inherit; font-size:.9rem; resize:vertical; margin-bottom:10px; }
+    .review-submit-btn { width:100%; padding:10px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-weight:700; cursor:pointer; }
+    .review-submit-btn:hover { background:#439682; }
+    .review-list { display:flex; flex-direction:column; gap:10px; }
+    .review-item { background:#0f172a; padding:10px 14px; border-radius:8px; font-size:.85rem; border-left:3px solid #334155; }
+    .review-item.scam { border-left-color:#ef4444; }
+    .review-item.safe { border-left-color:#22c55e; }
+    .review-item .meta { color:var(--muted); font-size:.78rem; margin-bottom:4px; }
+    .review-item .vote-label { font-weight:700; margin-right:6px; }
+    .review-item .vote-label.scam { color:#ef4444; }
+    .review-item .vote-label.safe { color:#22c55e; }
+    .toast-container { position:fixed; top:20px; right:20px; z-index:9999; display:flex; flex-direction:column; gap:10px; }
+    .toast { background:rgba(30,41,59,0.95); backdrop-filter:blur(8px); color:#fff; border-left:4px solid var(--accent); padding:14px 20px; border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,0.5); font-size:.9rem; font-weight:600; min-width:260px; max-width:360px; animation:slideInRight 0.4s ease-out forwards; display:flex; align-items:center; gap:10px; }
+    .toast.success { border-left-color:#22c55e; }
+    .toast.error { border-left-color:#ef4444; }
+    .toast.warning { border-left-color:#f59e0b; }
+    .toast.hide { animation:slideOutRight 0.3s ease-in forwards; }
+    @keyframes slideInRight { from{transform:translateX(400px); opacity:0;} to{transform:translateX(0); opacity:1;} }
+    @keyframes slideOutRight { from{transform:translateX(0); opacity:1;} to{transform:translateX(400px); opacity:0;} }
+    .menu-wrapper { position:relative; }
+    .menu-toggle-btn { background:transparent; border:1px solid #475569; color:#e2e8f0; font-size:1.3rem; padding:6px 12px; border-radius:8px; cursor:pointer; transition:background .2s,transform .2s; }
+    .menu-toggle-btn:hover { background:#334155; transform:translateY(-2px); }
+    .nav-dropdown { position:absolute; top:48px; right:0; background:#1e293b; border:1px solid #334155; border-radius:10px; padding:8px 0; min-width:180px; box-shadow:0 12px 32px rgba(0,0,0,0.5); opacity:0; transform:translateY(-10px) scale(0.96); pointer-events:none; transform-origin:top right; transition:opacity .2s ease, transform .2s ease; z-index:100; }
+    .nav-dropdown.open { opacity:1; transform:translateY(0) scale(1); pointer-events:auto; }
+    .nav-dropdown a { display:block; padding:10px 18px; color:#e2e8f0; text-decoration:none; font-size:.9rem; font-weight:500; transition:background .15s,color .15s; }
+    .nav-dropdown a:hover { background:rgba(82,171,152,0.15); color:#fff; }
+    @media (max-width:600px) {
+      .navbar { flex-direction:row; justify-content:space-between; align-items:center; padding:12px 16px; }
+      .nav-left { flex:1; }
+      .navbar .logo { font-size:1rem; letter-spacing:0.5px; }
+      .nav-right { display:flex; align-items:center; gap:10px; }
+      .menu-wrapper { order:-1; }
+      .auth-pill { order:1; }
+    }
+    .score-breakdown { margin-top:20px; padding:16px; background:#0f172a; border-radius:10px; border:1px solid #334155; }
+    .score-breakdown h3 { font-size:1rem; color:var(--accent); margin-bottom:12px; border-bottom:1px solid #334155; padding-bottom:6px; }
+    .breakdown-list { display:flex; flex-direction:column; gap:8px; }
+    .breakdown-item { display:flex; justify-content:space-between; align-items:center; font-size:.88rem; padding:6px 10px; border-radius:6px; background:#1e293b; }
+    .breakdown-item .label { display:flex; align-items:center; gap:8px; color:var(--text); }
+    .breakdown-item .points { font-weight:700; }
+    .breakdown-item.positive .points { color:#22c55e; }
+    .breakdown-item.negative .points { color:#ef4444; }
+    .breakdown-item.neutral .points { color:#94a3b8; }
+    /* Security Analysis Dashboard */
+    .sec-dashboard { background:linear-gradient(135deg,#111827 0%,#0f172a 100%); border:1px solid #1f2937; border-radius:18px; padding:24px; margin-bottom:20px; box-shadow:0 12px 40px rgba(0,0,0,0.5); }
+    .sec-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px; }
+    .sec-header h2 { font-size:1.3rem; font-weight:800; color:#fff; margin-bottom:4px; }
+    .sec-subtitle { font-size:.85rem; color:#94a3b8; }
+    .sec-badge { padding:6px 16px; border-radius:999px; font-size:.8rem; font-weight:700; background:rgba(34,197,94,0.15); color:#22c55e; }
+       .sec-badge.warning { background: rgba(245,158,11,0.15); color: #f59e0b; }
+    .sec-badge.high { background: rgba(239,68,68,0.15); color: #ef4444; }
+    .sec-score-hero { text-align: center; padding: 20px 0 24px; border-bottom: 1px solid #1f2937; margin-bottom: 20px; }
+    .sec-score-value { font-size: 3.8rem; font-weight: 800; letter-spacing: -2px; color: #22c55e; line-height: 1; }
+    .sec-score-label { font-size: .95rem; font-weight: 600; color: #cbd5e1; margin-top: 6px; }
+    .sec-progress { width: 240px; height: 8px; background: #1f2937; border-radius: 999px; margin: 14px auto 0; overflow: hidden; }
+    .sec-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #22c55e, #52ab98); border-radius: 999px; transition: width .8s ease; }
+    .sec-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .sec-card { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 18px; text-align: center; cursor: pointer; transition: transform .2s, border-color .2s, box-shadow .2s; }
+    .sec-card:hover { transform: translateY(-4px); border-color: #52ab98; box-shadow: 0 8px 24px rgba(82,171,152,0.2); }
+    .sec-icon { font-size: 1.8rem; display: block; margin-bottom: 10px; }
+    .sec-card h4 { font-size: .95rem; font-weight: 700; color: #fff; margin-bottom: 8px; }
+    .sec-tag { display: inline-block; background: #1f2937; color: #94a3b8; padding: 3px 10px; border-radius: 999px; font-size: .7rem; font-weight: 600; }
+    .sec-report { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 20px; }
+    .sec-report h3 { font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: 12px; }
+    .sec-report-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #1f2937; font-size: .9rem; color: #cbd5e1; }
+    .sec-report-row:last-child { border-bottom: none; }
+    .sec-view { color: #52ab98; font-weight: 700; cursor: pointer; }
+    .sec-view:hover { color: #6ee7b7; }
   </style>
 </head>
 
@@ -774,7 +268,7 @@
     <div class="nav-left">
       <span class="logo"><span class="shield">🛡️</span> PAGE AUTHENTICATOR</span>
     </div>
-        <div class="nav-right">
+    <div class="nav-right">
       <div class="menu-wrapper">
         <button id="menuToggleBtn" class="menu-toggle-btn" aria-label="Menu">☰</button>
         <div id="navDropdown" class="nav-dropdown">
@@ -795,7 +289,6 @@
           <button class="paste-btn" id="pasteBtn">📋 Paste URLs</button>
           <textarea id="urlInput" placeholder="Enter domain (one URL per line)&#10;facebook.com &#10;instagram.com &#10;+8801"></textarea>
         </div>
-
         <div class="options-row">
           <div class="check-group">
             <label><input type="checkbox" id="skipSameUrl" checked /> Skip Same URL</label>
@@ -807,7 +300,6 @@
             <span>Domain Age 👑</span>
           </div>
         </div>
-
         <div class="action-row">
           <button id="analyzeBtn">Check Domain Authority</button>
         </div>
@@ -822,15 +314,43 @@
         <div class="progress-bar"><div id="progressFill"></div></div>
       </section>
 
+      <section id="securityAnalysis" class="hidden">
+        <div class="sec-dashboard">
+          <div class="sec-header">
+            <div>
+              <h2>🛡️ Security Analysis</h2>
+              <p class="sec-subtitle">Advanced multi-layer scan complete</p>
+            </div>
+            <span class="sec-badge" id="secStatusBadge">Safe</span>
+          </div>
+          <div class="sec-score-hero">
+            <div class="sec-score-value" id="secScoreValue">--</div>
+            <div class="sec-score-label">Security Score</div>
+            <div class="sec-progress"><div class="sec-progress-fill" id="secProgressFill"></div></div>
+          </div>
+          <div class="sec-cards">
+            <div class="sec-card"><span class="sec-icon">🎣</span><h4>Phishing Detection</h4><span class="sec-tag">Analysis</span></div>
+            <div class="sec-card"><span class="sec-icon">🌐</span><h4>Website Analysis</h4><span class="sec-tag">Analysis</span></div>
+            <div class="sec-card"><span class="sec-icon">↪️</span><h4>Redirect Checker</h4><span class="sec-tag">Analysis</span></div>
+            <div class="sec-card"><span class="sec-icon">📧</span><h4>Email Security</h4><span class="sec-tag">Analysis</span></div>
+            <div class="sec-card"><span class="sec-icon">🏆</span><h4>Domain Reputation</h4><span class="sec-tag">Analysis</span></div>
+            <div class="sec-card"><span class="sec-icon">📊</span><h4>Risk Breakdown</h4><span class="sec-tag">Analysis</span></div>
+          </div>
+          <div class="sec-report">
+            <h3>Detailed Security Report</h3>
+            <div class="sec-report-row"><span>Threat indicators</span><span class="sec-view" data-action="indicators">View details →</span></div>
+            <div class="sec-report-row"><span>Analysis evidence</span><span class="sec-view" data-action="evidence">View details →</span></div>
+            <div class="sec-report-row"><span>Scan history</span><span class="sec-view" data-action="history">View details →</span></div>
+          </div>
+        </div>
+      </section>
+
       <section id="batchResults" class="hidden">
         <h2 class="batch-title">Batch Verification Results</h2>
         <div class="table-wrap panel" style="padding:0; overflow:hidden;">
           <table class="batch-table">
             <thead>
-              <tr>
-                <th>#</th><th>Input</th><th>Safety Score</th><th>Status</th>
-                <th>Domain Age</th><th>SSL</th><th>Blacklist</th>
-              </tr>
+              <tr><th>#</th><th>Input</th><th>Safety Score</th><th>Status</th><th>Domain Age</th><th>SSL</th><th>Blacklist</th></tr>
             </thead>
             <tbody id="batchBody"></tbody>
           </table>
@@ -848,44 +368,28 @@
               <span class="score-badge" id="scoreBadge">--</span>
             </div>
             <div class="mini-cards">
-              <div class="mini-card">
-                <span class="mini-label">Domain Age</span>
-                <span class="mini-value" id="domainAge">--</span>
-              </div>
-              <div class="mini-card">
-                <span class="mini-label">SSL</span>
-                <span class="mini-value" id="sslStatus">--</span>
-              </div>
-              <div class="mini-card">
-                <span class="mini-label">Blacklist</span>
-                <span class="mini-value" id="blacklistStatus">--</span>
-              </div>
+              <div class="mini-card"><span class="mini-label">Domain Age</span><span class="mini-value" id="domainAge">--</span></div>
+              <div class="mini-card"><span class="mini-label">SSL</span><span class="mini-value" id="sslStatus">--</span></div>
+              <div class="mini-card"><span class="mini-label">Blacklist</span><span class="mini-value" id="blacklistStatus">--</span></div>
             </div>
           </div>
-
           <table class="result-table">
-            <thead>
-              <tr><th>Indicator</th><th>Value</th><th>Status</th></tr>
-            </thead>
+            <thead><tr><th>Indicator</th><th>Value</th><th>Status</th></tr></thead>
             <tbody id="resultBody"></tbody>
           </table>
-                    <!-- Trust Score Breakdown -->
           <div class="score-breakdown" id="scoreBreakdown">
             <h3>⭐ Why this score?</h3>
             <div id="breakdownList" class="breakdown-list"></div>
           </div>
-
-                  <div class="raw-toggle" style="margin-top:16px; padding:0; box-shadow:none;">
-          <h3 id="rawToggleBtn" style="margin-bottom:8px; color:var(--muted); font-size:.95rem; font-weight:600; cursor:pointer;">▶ Raw Data (click to view)</h3>
-          <pre id="rawData" class="hidden"></pre>
-        </div>
-
+          <div class="raw-toggle" style="margin-top:16px; padding:0; box-shadow:none;">
+            <h3 id="rawToggleBtn" style="margin-bottom:8px; color:var(--muted); font-size:.95rem; font-weight:600; cursor:pointer;">▶ Raw Data (click to view)</h3>
+            <pre id="rawData" class="hidden"></pre>
+          </div>
           <div class="result-actions">
             <button class="res-btn blue" id="downloadBtn">📥 Download Report</button>
             <button class="res-btn dark" id="newSearchBtn">🔄 Start a New Search</button>
             <button class="res-btn purple" id="historyBtn">🕘 View History</button>
           </div>
-                    <!-- Community Reviews Section -->
           <div class="review-section" id="reviewSection">
             <h3>💬 Community Reviews</h3>
             <div id="reviewSummary" class="review-summary">No reviews yet.</div>
@@ -899,8 +403,6 @@
             </div>
             <div id="reviewList" class="review-list"></div>
           </div>
-
-
         </div>
       </section>
     </main>
@@ -909,60 +411,47 @@
       <ul>
         <li class="tool-item">
           <button type="button" class="tool-trigger sidebar-heading-trigger" aria-expanded="false">
-            <h3>Quick Checks</h3>
-            <span class="chev">▾</span>
+            <h3>Quick Checks</h3><span class="chev">▾</span>
           </button>
           <div class="tool-submenu">
             <ul class="nested-tools">
               <li class="tool-item">
-                <button type="button" class="tool-trigger" aria-expanded="false">
-                  <span>🔵 Facebook Page Check</span><span class="chev">▾</span>
-                </button>
+                <button type="button" class="tool-trigger" aria-expanded="false"><span>🔵 Facebook Page Check</span><span class="chev">▾</span></button>
                 <div class="tool-submenu">
                   <button type="button" data-sample="facebook.com/page1">Page Transparency Check</button>
                   <button type="button" data-sample="facebook.com/ads/library">Ads Library Check</button>
                 </div>
               </li>
               <li class="tool-item">
-                <button type="button" class="tool-trigger" aria-expanded="false">
-                  <span>🟣 Instagram Profile Check</span><span class="chev">▾</span>
-                </button>
+                <button type="button" class="tool-trigger" aria-expanded="false"><span>🟣 Instagram Profile Check</span><span class="chev">▾</span></button>
                 <div class="tool-submenu">
                   <button type="button" data-sample="instagram.com/user1">Profile Authenticity</button>
                   <button type="button" data-sample="instagram.com/shop_demo">Bio & Link Risk</button>
                 </div>
               </li>
               <li class="tool-item">
-                <button type="button" class="tool-trigger" aria-expanded="false">
-                  <span>🟢 WhatsApp Link Check</span><span class="chev">▾</span>
-                </button>
+                <button type="button" class="tool-trigger" aria-expanded="false"><span>🟢 WhatsApp Link Check</span><span class="chev">▾</span></button>
                 <div class="tool-submenu">
                   <button type="button" data-sample="wa.me/8801712345678">wa.me Link Check</button>
                   <button type="button" data-sample="chat.whatsapp.com/invite">Group Invite Check</button>
                 </div>
               </li>
               <li class="tool-item">
-                <button type="button" class="tool-trigger" aria-expanded="false">
-                  <span>📞 Phone Number Check</span><span class="chev">▾</span>
-                </button>
+                <button type="button" class="tool-trigger" aria-expanded="false"><span>📞 Phone Number Check</span><span class="chev">▾</span></button>
                 <div class="tool-submenu">
                   <button type="button" data-sample="+8801712345678">BD Carrier Format</button>
                   <button type="button" data-sample="+8801900000000">Spam Pattern Check</button>
                 </div>
               </li>
               <li class="tool-item">
-                <button type="button" class="tool-trigger" aria-expanded="false">
-                  <span>✈️ Telegram Username Check</span><span class="chev">▾</span>
-                </button>
+                <button type="button" class="tool-trigger" aria-expanded="false"><span>✈️ Telegram Username Check</span><span class="chev">▾</span></button>
                 <div class="tool-submenu">
                   <button type="button" data-sample="t.me/username">Handle & Link Check</button>
                   <button type="button" data-sample="@channel_name">Impersonation Check</button>
                 </div>
               </li>
               <li class="tool-item">
-                <button type="button" class="tool-trigger" aria-expanded="false">
-                  <span>📧 Email / Domain Check</span><span class="chev">▾</span>
-                </button>
+                <button type="button" class="tool-trigger" aria-expanded="false"><span>📧 Email / Domain Check</span><span class="chev">▾</span></button>
                 <div class="tool-submenu">
                   <button type="button" data-sample="support@example.com">Sender Domain Check</button>
                   <button type="button" data-sample="mail.example.com">MX & SPF Clue</button>
@@ -971,36 +460,28 @@
             </ul>
           </div>
         </li>
-
         <li class="tool-item">
           <button type="button" class="tool-trigger sidebar-heading-trigger" aria-expanded="false">
-            <h3>Popular Tools</h3>
-            <span class="chev">▾</span>
+            <h3>Popular Tools</h3><span class="chev">▾</span>
           </button>
           <div class="tool-submenu">
             <ul class="nested-tools">
               <li class="tool-item">
-                <button type="button" class="tool-trigger" aria-expanded="false">
-                  <span>⏳ Domain Age Checker</span><span class="chev">▾</span>
-                </button>
+                <button type="button" class="tool-trigger" aria-expanded="false"><span>⏳ Domain Age Checker</span><span class="chev">▾</span></button>
                 <div class="tool-submenu">
                   <button type="button" data-sample="facebook.com" data-tool="domain-age">WHOIS Age Lookup</button>
                   <button type="button" data-sample="new-shop.store" data-tool="domain-age">Fresh Domain Risk</button>
                 </div>
               </li>
               <li class="tool-item">
-                <button type="button" class="tool-trigger" aria-expanded="false">
-                  <span>🔒 SSL Certificate Checker</span><span class="chev">▾</span>
-                </button>
+                <button type="button" class="tool-trigger" aria-expanded="false"><span>🔒 SSL Certificate Checker</span><span class="chev">▾</span></button>
                 <div class="tool-submenu">
                   <button type="button" data-sample="https://facebook.com" data-tool="ssl">HTTPS & Issuer Check</button>
                   <button type="button" data-sample="http://example.com" data-tool="ssl">Plain HTTP Warning</button>
                 </div>
               </li>
               <li class="tool-item">
-                <button type="button" class="tool-trigger" aria-expanded="false">
-                  <span>🛡️ Blacklist Lookup</span><span class="chev">▾</span>
-                </button>
+                <button type="button" class="tool-trigger" aria-expanded="false"><span>🛡️ Blacklist Lookup</span><span class="chev">▾</span></button>
                 <div class="tool-submenu">
                   <button type="button" data-sample="instagram.com" data-tool="blacklist">Phishing List Check</button>
                   <button type="button" data-sample="sub.example.com" data-tool="blacklist">Malware Reputation</button>
@@ -1013,72 +494,47 @@
     </aside>
   </div>
 
-  <!-- Login Modal -->
   <div class="modal-overlay" id="loginModal">
     <div class="login-modal" style="position:relative;">
       <span class="modal-close" id="closeModal">&times;</span>
       <div class="login-modal-header" id="modalHeader">Log in</div>
       <div class="login-modal-body">
         <p class="login-sub" id="modalSub">Enter your login details to access the dashboard</p>
-
         <div class="social-row" id="socialRow">
-         <button class="social-btn fb-btn" type="button" onclick="showToast('Social login coming soon!', 'info')">🔵 Connect with Facebook</button>
-         <button class="social-btn google-btn" type="button" onclick="showToast('Social login coming soon!', 'info')">G Sign in with Google</button>
+          <button class="social-btn fb-btn" type="button" onclick="showToast('Social login coming soon!', 'info')">🔵 Connect with Facebook</button>
+          <button class="social-btn google-btn" type="button" onclick="showToast('Social login coming soon!', 'info')">G Sign in with Google</button>
         </div>
         <div class="login-divider" id="dividerLine"></div>
-
         <div id="loginFormModal">
           <div class="login-field">
             <label>Email</label>
-            <div class="input-wrap">
-              <span class="ico">✉️</span>
-              <input id="authEmail" type="email" placeholder="Enter Email Address" />
-            </div>
+            <div class="input-wrap"><span class="ico">✉️</span><input id="authEmail" type="email" placeholder="Enter Email Address" /></div>
           </div>
           <div class="login-field">
             <label>Password</label>
-            <div class="input-wrap">
-              <span class="ico">🔒</span>
-              <input id="authPass" type="password" placeholder="Enter Password" />
-            </div>
+            <div class="input-wrap"><span class="ico">🔒</span><input id="authPass" type="password" placeholder="Enter Password" /></div>
           </div>
           <div class="forgot-row"><a href="#">Forgot Password?</a></div>
-          <div class="keep-row">
-            <input type="checkbox" id="keepLogged" /> Keep me logged in
-          </div>
+          <div class="keep-row"><input type="checkbox" id="keepLogged" /> Keep me logged in</div>
           <div class="captcha-box">
-            <div class="captcha-left">
-              <input type="checkbox" />
-              <span>I'm not a robot</span>
-            </div>
+            <div class="captcha-left"><input type="checkbox" /><span>I'm not a robot</span></div>
             <div class="captcha-right">reCAPTCHA<br>Privacy - Terms</div>
           </div>
           <button class="login-submit-btn" id="loginBtn">Login</button>
           <p class="register-line">Don't have an Account? <span id="showRegister">Register</span></p>
         </div>
-
-        
-                      <div id="registerFormModal" class="hidden">
+        <div id="registerFormModal" class="hidden">
           <div class="login-field">
             <label>Username</label>
-            <div class="input-wrap">
-              <span class="ico">👤</span>
-              <input id="regUsername" type="text" placeholder="Enter Username" />
-            </div>
+            <div class="input-wrap"><span class="ico">👤</span><input id="regUsername" type="text" placeholder="Enter Username" /></div>
           </div>
           <div class="login-field">
             <label>Email</label>
-            <div class="input-wrap">
-              <span class="ico">✉️</span>
-              <input id="regEmail" type="email" placeholder="Enter Email Address" />
-            </div>
+            <div class="input-wrap"><span class="ico">✉️</span><input id="regEmail" type="email" placeholder="Enter Email Address" /></div>
           </div>
           <div class="login-field">
             <label>Password</label>
-            <div class="input-wrap">
-              <span class="ico">🔒</span>
-              <input id="regPass" type="password" placeholder="Enter Password" />
-            </div>
+            <div class="input-wrap"><span class="ico">🔒</span><input id="regPass" type="password" placeholder="Enter Password" /></div>
           </div>
           <button class="login-submit-btn" id="registerBtn">Register</button>
           <p class="register-line">Already have an Account? <span id="showLogin">Login</span></p>
@@ -1087,12 +543,10 @@
     </div>
   </div>
 
-    <!-- Hotline + AI Widget -->
   <div class="hotline-widget">
     <button class="ai-float-btn" id="aiFloatBtn">🤖 AI Assistant</button>
   </div>
 
-  <!-- AI Chat Box -->
   <div id="aiChatBox" class="ai-chat-box hidden">
     <div class="ai-chat-header">
       <span>🤖 AI Assistant</span>
@@ -1104,10 +558,9 @@
       <button id="aiSendBtn">Send</button>
     </div>
   </div>
-    <!-- QR Scanner Button -->
+
   <button class="qr-float-btn" id="qrScanBtn">📱 Scan QR</button>
 
-  <!-- QR Scanner Modal -->
   <div class="modal-overlay" id="qrModal">
     <div class="login-modal" style="max-width:480px; position:relative;">
       <span class="modal-close" id="closeQrModal">&times;</span>
@@ -1124,7 +577,7 @@
     <a href="#">Privacy</a> • <a href="#">Terms</a> • <a href="#">Contact</a>
   </footer>
 
- <script>
+  <script>
     const esc = s => String(s ?? '').replace(/[&<>"']/g,
   c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
     const urlInput = document.getElementById('urlInput');
@@ -1149,7 +602,6 @@
     const resultBody = document.getElementById('resultBody');
     const rawData = document.getElementById('rawData');
     const detailTitle = document.getElementById('detailTitle');
-
     const severityText = { safe: 'Safe', medium: 'Warning', high: 'High Risk', critical: 'Critical' };
 
     pasteBtn.addEventListener('click', async () => {
@@ -1161,10 +613,7 @@
       }
     });
 
-    function quickCheck(val) {
-      urlInput.value = val;
-      analyzeBtn.click();
-    }
+    function quickCheck(val) { urlInput.value = val; analyzeBtn.click(); }
 
     document.querySelectorAll('.sidebar .tool-trigger').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1176,8 +625,7 @@
 
     document.querySelectorAll('.sidebar .tool-submenu button').forEach(sub => {
       sub.addEventListener('click', () => {
-        const sample = sub.dataset.sample || '';
-        urlInput.value = sample;
+        urlInput.value = sub.dataset.sample || '';
         urlInput.focus();
       });
     });
@@ -1207,21 +655,38 @@
       return 'red';
     }
 
+    function showSecurityDashboard(data) {
+      const sec = document.getElementById('securityAnalysis');
+      if (!sec) return;
+      sec.classList.remove('hidden');
+      const score = data.score.value;
+      document.getElementById('secScoreValue').textContent = score;
+      document.getElementById('secScoreValue').style.color =
+        score >= 70 ? '#22c55e' : score >= 40 ? '#f59e0b' : '#ef4444';
+      const badge = document.getElementById('secStatusBadge');
+      badge.textContent = data.score.label;
+      badge.className = 'sec-badge ' + (score >= 70 ? '' : score >= 40 ? 'warning' : 'high');
+      const fill = document.getElementById('secProgressFill');
+      fill.style.width = '0%';
+      setTimeout(() => { fill.style.width = score + '%'; }, 100);
+      fill.style.background =
+        score >= 70 ? 'linear-gradient(90deg,#22c55e,#52ab98)' :
+        score >= 40 ? 'linear-gradient(90deg,#f59e0b,#fbbf24)' :
+        'linear-gradient(90deg,#ef4444,#f87171)';
+    }
+
     function renderDetail(input, data) {
       detailTitle.textContent = `Detailed Report — ${input}`;
       const cls = colorClass(data.score.value);
       scoreCard.className = 'score-card ' + cls;
       animateScore(data.score.value, scoreValue);
       scoreBadge.textContent = data.score.label;
-
       const ageItem = data.matrix.find(m => m.label.includes('Age'));
       const sslItem = data.matrix.find(m => m.label.includes('SSL'));
       const blItem = data.matrix.find(m => m.label.includes('Blacklist'));
-
       domainAgeEl.textContent = domainAgeToggle.checked ? (ageItem ? ageItem.value : 'Unknown') : '🔒 Premium';
       sslStatusEl.textContent = sslItem ? (sslItem.value === 'Valid' ? 'Valid' : 'Missing') : 'Unknown';
       blacklistStatusEl.textContent = blItem ? blItem.value : 'Clean';
-
       resultBody.innerHTML = '';
       data.matrix.forEach(item => {
         const tr = document.createElement('tr');
@@ -1233,10 +698,11 @@
         resultBody.appendChild(tr);
       });
       rawData.textContent = JSON.stringify(data.raw, null, 2);
+      showSecurityDashboard(data);
       dashboard.classList.remove('hidden');
       dashboard.classList.add('animate-in');
       dashboard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            renderBreakdown(data);
+      renderBreakdown(data);
       loadReviews(input);
     }
 
@@ -1247,7 +713,6 @@
         const ageItem = r.data.matrix.find(m => m.label.includes('Age'));
         const sslItem = r.data.matrix.find(m => m.label.includes('SSL'));
         const blItem = r.data.matrix.find(m => m.label.includes('Blacklist'));
-
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td>${idx + 1}</td>
@@ -1264,7 +729,6 @@
       batchResults.classList.remove('hidden');
     }
 
-    /* === Auth Elements === */
     const loginModal = document.getElementById('loginModal');
     const authToggleBtn = document.getElementById('authToggleBtn');
     const closeModal = document.getElementById('closeModal');
@@ -1282,34 +746,21 @@
         localStorage.removeItem('userId');
         showToast('Logged out successfully!', 'success');
         location.reload();
-      } else {
-        loginModal.classList.add('open');
-      }
+      } else { loginModal.classList.add('open'); }
     });
 
     closeModal.addEventListener('click', () => loginModal.classList.remove('open'));
-    loginModal.addEventListener('click', (e) => {
-      if (e.target === loginModal) loginModal.classList.remove('open');
-    });
-
-    showRegister.addEventListener('click', () => {
-      loginFormModal.classList.add('hidden');
-      registerFormModal.classList.remove('hidden');
-    });
-    showLogin.addEventListener('click', () => {
-      registerFormModal.classList.add('hidden');
-      loginFormModal.classList.remove('hidden');
-    });
+    loginModal.addEventListener('click', (e) => { if (e.target === loginModal) loginModal.classList.remove('open'); });
+    showRegister.addEventListener('click', () => { loginFormModal.classList.add('hidden'); registerFormModal.classList.remove('hidden'); });
+    showLogin.addEventListener('click', () => { registerFormModal.classList.add('hidden'); loginFormModal.classList.remove('hidden'); });
 
     loginBtn.addEventListener('click', async () => {
       const email = document.getElementById('authEmail').value.trim();
       const password = document.getElementById('authPass').value;
       if (!email || !password) return showToast('Please enter email and password', 'warning');
-
       try {
         const res = await fetch('/api/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, password })
         });
         const data = await res.json();
@@ -1318,9 +769,7 @@
         localStorage.setItem('userId', data.userId);
         showToast('Login successful!', 'success');
         location.reload();
-      } catch (err) {
-        showToast('Cannot connect to server', 'error');
-      }
+      } catch { showToast('Cannot connect to server', 'error'); }
     });
 
     registerBtn.addEventListener('click', async () => {
@@ -1328,11 +777,9 @@
       const email = document.getElementById('regEmail').value.trim();
       const password = document.getElementById('regPass').value;
       if (!username || !email || !password) return showToast('Please fill in all fields', 'warning');
-
       try {
         const res = await fetch('/api/register', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ username, email, password })
         });
         const data = await res.json();
@@ -1340,17 +787,12 @@
         showToast('Registration successful! Please log in now.', 'success');
         registerFormModal.classList.add('hidden');
         loginFormModal.classList.remove('hidden');
-      } catch (err) {
-        showToast('Cannot connect to server', 'error');
-      }
+      } catch { showToast('Cannot connect to server', 'error'); }
     });
 
     const savedToken = localStorage.getItem('token');
-    if (savedToken) {
-      authToggleBtn.textContent = '👤 Logout';
-    }
+    if (savedToken) authToggleBtn.textContent = '👤 Logout';
 
-    /* === Analyze === */
     analyzeBtn.addEventListener('click', async () => {
       const token = localStorage.getItem('token');
       if (!token) {
@@ -1358,10 +800,11 @@
         loginModal.classList.add('open');
         return;
       }
-
       errorBox.classList.add('hidden');
       dashboard.classList.add('hidden');
       batchResults.classList.add('hidden');
+      const sec = document.getElementById('securityAnalysis');
+      if (sec) sec.classList.add('hidden');
 
       let lines = urlInput.value.split('\n').map(l => l.trim()).filter(Boolean);
       if (!lines.length) {
@@ -1369,7 +812,6 @@
         errorBox.classList.remove('hidden');
         return;
       }
-
       if (skipSameUrl.checked) lines = [...new Set(lines)];
       if (skipSameDomain.checked) {
         const seen = new Set();
@@ -1380,50 +822,38 @@
           return true;
         });
       }
-
       loading.classList.remove('hidden');
       analyzeBtn.disabled = true;
       progressFill.style.width = '5%';
-
       const steps = ['Connecting to server...', 'Analyzing data...', 'Generating report...'];
       let stepIdx = 0;
       const textTimer = setInterval(() => {
         loadingText.textContent = steps[stepIdx % steps.length];
         stepIdx++;
       }, 700);
-
       const results = [];
       try {
         for (let i = 0; i < lines.length; i++) {
           const input = lines[i];
           loadingText.textContent = `Analyzing (${i + 1}/${lines.length}): ${input}`;
           progressFill.style.width = `${Math.round(((i + 1) / lines.length) * 90)}%`;
-
           const response = await fetch('/api/analyze', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ pageUrl: input })
           });
           const data = await response.json();
           if (!response.ok) throw new Error(data.error || `Error on ${input}`);
           results.push({ input, data });
         }
-
         progressFill.style.width = '100%';
         renderBatch(results);
         renderDetail(results[0].input, results[0].data);
-        loadReviews(results[0].input);
-
-        // Save each scan to history
         for (const r of results) {
           const ageItem = r.data.matrix.find(m => m.label.includes('Age'));
           const sslItem = r.data.matrix.find(m => m.label.includes('SSL'));
           fetch('/api/history', {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${token}`
-            },
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
             body: JSON.stringify({
               input: r.input,
               score: r.data.score.value,
@@ -1435,7 +865,6 @@
             if (!res.ok) console.error('History save failed:', res.status);
           }).catch(err => console.error(err));
         }
-
         const prevHistory = JSON.parse(localStorage.getItem('history') || '[]');
         const updated = [...new Set([...lines, ...prevHistory])].slice(0, 20);
         localStorage.setItem('history', JSON.stringify(updated));
@@ -1454,7 +883,6 @@
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') analyzeBtn.click();
     });
 
-    /* === Result Actions === */
     document.getElementById('downloadBtn').addEventListener('click', () => {
       const rows = [['Indicator', 'Value', 'Status']];
       document.querySelectorAll('#resultBody tr').forEach(tr => {
@@ -1473,6 +901,8 @@
       urlInput.value = '';
       dashboard.classList.add('hidden');
       batchResults.classList.add('hidden');
+      const sec = document.getElementById('securityAnalysis');
+      if (sec) sec.classList.add('hidden');
       urlInput.focus();
     });
 
@@ -1482,11 +912,8 @@
         showToast('Please log in first to view history.', 'warning');
         return;
       }
-
       try {
-        const res = await fetch('/api/history', {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        const res = await fetch('/api/history', { headers: { Authorization: `Bearer ${token}` } });
         const data = await res.json();
         if (!res.ok) {
           showToast(data.error || 'Failed to load history.', 'error');
@@ -1496,20 +923,18 @@
           showToast('No history yet.', 'info');
           return;
         }
-
         let msg = 'Recent Scans:\n\n';
         data.history.forEach((h, i) => {
           const date = new Date(h.created_at).toLocaleString();
           msg += `${i + 1}. ${h.input}\n   Score: ${h.score}/100 | ${h.status}\n   SSL: ${h.ssl_status} | Age: ${h.domain_age}\n   ${date}\n\n`;
         });
-                showToast(`Recent scans: ${data.history.length} found`, 'success');
+        showToast(`Recent scans: ${data.history.length} found`, 'success');
         setTimeout(() => alert(msg), 300);
       } catch (err) {
         showToast('Failed to load history.', 'error');
       }
     });
 
-    /* === AI Chat Widget Logic === */
     const aiChatBox = document.getElementById('aiChatBox');
     const aiFloatBtn = document.getElementById('aiFloatBtn');
     const closeAiChat = document.getElementById('closeAiChat');
@@ -1517,43 +942,31 @@
     const aiChatInput = document.getElementById('aiChatInput');
     const aiSendBtn = document.getElementById('aiSendBtn');
 
-    aiFloatBtn.addEventListener('click', () => {
-      aiChatBox.classList.toggle('hidden');
-    });
-
-    closeAiChat.addEventListener('click', () => {
-      aiChatBox.classList.add('hidden');
-    });
+    aiFloatBtn.addEventListener('click', () => aiChatBox.classList.toggle('hidden'));
+    closeAiChat.addEventListener('click', () => aiChatBox.classList.add('hidden'));
 
     async function sendAiMessage() {
       const msg = aiChatInput.value.trim();
       if (!msg) return;
       aiChatInput.value = '';
-
       aiChatMessages.innerHTML += `<div class="ai-msg-user">${esc(msg)}</div>`;
       aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
-
       try {
         const res = await fetch('/api/ai-chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ message: msg })
         });
         const data = await res.json();
         const botHtml = DOMPurify.sanitize(marked.parse(data.reply || data.error || ''));
-aiChatMessages.innerHTML += `<div class="ai-msg-bot">${botHtml}</div>`;
+        aiChatMessages.innerHTML += `<div class="ai-msg-bot">${botHtml}</div>`;
       } catch {
         aiChatMessages.innerHTML += `<div class="ai-msg-bot">Connection failed.</div>`;
       }
       aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
     }
-
     aiSendBtn.addEventListener('click', sendAiMessage);
-    aiChatInput.addEventListener('keydown', e => {
-      if (e.key === 'Enter') sendAiMessage();
-    });
+    aiChatInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendAiMessage(); });
 
-    /* === QR Scanner Logic === */
     const qrScanBtn = document.getElementById('qrScanBtn');
     const qrModal = document.getElementById('qrModal');
     const closeQrModal = document.getElementById('closeQrModal');
@@ -1563,7 +976,6 @@ aiChatMessages.innerHTML += `<div class="ai-msg-bot">${botHtml}</div>`;
     qrScanBtn.addEventListener('click', async () => {
       qrModal.classList.add('open');
       qrStatus.textContent = 'Starting camera...';
-
       try {
         html5QrCode = new Html5Qrcode("qr-reader");
         await html5QrCode.start(
@@ -1589,17 +1001,12 @@ aiChatMessages.innerHTML += `<div class="ai-msg-bot">${botHtml}</div>`;
 
     closeQrModal.addEventListener('click', () => {
       if (html5QrCode && html5QrCode.isScanning) {
-        html5QrCode.stop().then(() => {
-          qrModal.classList.remove('open');
-        }).catch(() => {
-          qrModal.classList.remove('open');
-        });
+        html5QrCode.stop().then(() => qrModal.classList.remove('open')).catch(() => qrModal.classList.remove('open'));
       } else {
         qrModal.classList.remove('open');
       }
     });
 
-    /* === Community Reviews Logic === */
     let selectedVote = null;
     let currentReviewInput = '';
 
@@ -1608,7 +1015,6 @@ aiChatMessages.innerHTML += `<div class="ai-msg-bot">${botHtml}</div>`;
       this.classList.add('active');
       document.getElementById('voteSafeBtn').classList.remove('active');
     });
-
     document.getElementById('voteSafeBtn').addEventListener('click', function() {
       selectedVote = 'safe';
       this.classList.add('active');
@@ -1617,64 +1023,41 @@ aiChatMessages.innerHTML += `<div class="ai-msg-bot">${botHtml}</div>`;
 
     document.getElementById('submitReviewBtn').addEventListener('click', async () => {
       const token = localStorage.getItem('token');
-      if (!token) {
-        showToast('Please log in first to submit a review.', 'warning');
-        return;
-      }
-      if (!selectedVote) {
-        showToast('Please select Scam or Safe.', 'warning');
-        return;
-      }
+      if (!token) { showToast('Please log in first to submit a review.', 'warning'); return; }
+      if (!selectedVote) { showToast('Please select Scam or Safe.', 'warning'); return; }
       if (!currentReviewInput) return;
-
       const comment = document.getElementById('reviewComment').value.trim();
-
       try {
         const res = await fetch('/api/review', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + token
-          },
-          body: JSON.stringify({
-            input: currentReviewInput,
-            vote: selectedVote,
-            comment
-          })
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ input: currentReviewInput, vote: selectedVote, comment })
         });
         const data = await res.json();
         if (!res.ok) return showToast(data.error || 'Failed to submit review', 'error');
-
         showToast('Review submitted!', 'success');
         document.getElementById('reviewComment').value = '';
         selectedVote = null;
         document.getElementById('voteScamBtn').classList.remove('active');
         document.getElementById('voteSafeBtn').classList.remove('active');
-
         loadReviews(currentReviewInput);
-      } catch {
-        showToast('Cannot connect to server', 'error');
-      }
+      } catch { showToast('Cannot connect to server', 'error'); }
     });
 
     async function loadReviews(input) {
       currentReviewInput = input;
       const summaryEl = document.getElementById('reviewSummary');
       const listEl = document.getElementById('reviewList');
-
       try {
         const res = await fetch(`/api/reviews/${encodeURIComponent(input)}`);
         const data = await res.json();
-
         if (!data.summary || data.summary.total === 0) {
           summaryEl.textContent = 'No reviews yet. Be the first to review!';
           listEl.innerHTML = '';
           return;
         }
-
         summaryEl.innerHTML = `🚨 <strong>${data.summary.scam}</strong> reported as Scam &nbsp;|&nbsp; ✅ <strong>${data.summary.safe}</strong> marked as Safe`;
-
-                listEl.innerHTML = data.reviews.map(r => `
+        listEl.innerHTML = data.reviews.map(r => `
           <div class="review-item ${esc(r.vote)}">
             <div class="meta">
               <span class="vote-label ${esc(r.vote)}">${r.vote === 'scam' ? 'Scam' : 'Safe'}</span>
@@ -1688,7 +1071,6 @@ aiChatMessages.innerHTML += `<div class="ai-msg-bot">${botHtml}</div>`;
       }
     }
 
-    /* === Toast Notification Function === */
     function showToast(message, type = 'info') {
       let container = document.querySelector('.toast-container');
       if (!container) {
@@ -1696,41 +1078,31 @@ aiChatMessages.innerHTML += `<div class="ai-msg-bot">${botHtml}</div>`;
         container.className = 'toast-container';
         document.body.appendChild(container);
       }
-
       const toast = document.createElement('div');
       toast.className = `toast ${type}`;
       const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : type === 'warning' ? '⚠️' : 'ℹ️';
       toast.innerHTML = `<span>${icon}</span><span>${message}</span>`;
       container.appendChild(toast);
-
       setTimeout(() => {
         toast.classList.add('hide');
         setTimeout(() => toast.remove(), 300);
       }, 3000);
     }
 
-        /* === Navbar Dropdown Menu Logic === */
     const menuToggleBtn = document.getElementById('menuToggleBtn');
     const navDropdown = document.getElementById('navDropdown');
-
     menuToggleBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       navDropdown.classList.toggle('open');
     });
-
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('.menu-wrapper')) {
-        navDropdown.classList.remove('open');
-      }
+      if (!e.target.closest('.menu-wrapper')) navDropdown.classList.remove('open');
     });
 
-        /* === Trust Score Breakdown Logic === */
-        /* === Trust Score Breakdown Logic === */
     function renderBreakdown(data) {
       const list = document.getElementById('breakdownList');
       if (!list) return;
       list.innerHTML = '';
-
       const items = [];
       const score = data.score.value;
       const platformItem = data.matrix.find(m => m.label.includes('Platform'));
@@ -1761,42 +1133,39 @@ aiChatMessages.innerHTML += `<div class="ai-msg-bot">${botHtml}</div>`;
           items.push({ label: `Safe Browsing: ${blItem.value}`, points: blItem.value === 'Clean' ? '+20' : '-40', type: blItem.value === 'Clean' ? 'positive' : 'negative' });
         }
       }
-
-      // Phone number case
       if (data.raw && data.raw.type === 'Phone Number') {
         items.length = 0;
         const numItem = data.matrix.find(m => m.label.includes('Number Format'));
         items.push({ label: `Phone Number Format: ${numItem ? numItem.value : 'Unknown'}`, points: score >= 50 ? '+45' : '-20', type: score >= 50 ? 'positive' : 'negative' });
         items.push({ label: 'Community Spam Check', points: '+20', type: 'positive' });
       }
-
       items.forEach(it => {
         const div = document.createElement('div');
         div.className = `breakdown-item ${it.type}`;
-        div.innerHTML = `
-          <span class="label">${esc(it.label)}</span>
-          <span class="points">${esc(it.points)}</span>
-        `;
+        div.innerHTML = `<span class="label">${esc(it.label)}</span><span class="points">${esc(it.points)}</span>`;
         list.appendChild(div);
       });
-
-      // Total
       const totalDiv = document.createElement('div');
       totalDiv.className = 'breakdown-item';
       totalDiv.style.borderTop = '1px solid #334155';
       totalDiv.style.marginTop = '6px';
-      totalDiv.innerHTML = `
-        <span class="label"><strong>Total Safety Score</strong></span>
-        <span class="points" style="color:var(--accent);">${score}/100</span>
-      `;
+      totalDiv.innerHTML = `<span class="label"><strong>Total Safety Score</strong></span><span class="points" style="color:var(--accent);">${score}/100</span>`;
       list.appendChild(totalDiv);
     }
-        // Raw Data Toggle
+
     document.getElementById('rawToggleBtn').addEventListener('click', function() {
       const pre = document.getElementById('rawData');
       pre.classList.toggle('hidden');
       this.textContent = pre.classList.contains('hidden') ? '▶ Raw Data (click to view)' : '▼ Raw Data (click to hide)';
     });
-</script>
+
+    document.querySelectorAll('.sec-view').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.action;
+        if (action === 'history') document.getElementById('historyBtn')?.click();
+        else document.getElementById('resultBody')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  </script>
 </body>
 </html>
