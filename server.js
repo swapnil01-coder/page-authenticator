@@ -175,6 +175,111 @@ app.post('/api/login', authLimiter, async (req, res) => {
 });
 
 /* ========================================== */
+/* Phishing Detection Engine                  */
+/* ========================================== */
+const BRAND_LIST = [
+  'facebook','instagram','google','gmail','youtube','whatsapp',
+  'paypal','amazon','netflix','microsoft','apple','twitter',
+  'linkedin','tiktok','snapchat','telegram','bkash','nagad',
+  'rocket','daraz','alibaba','ebay','dropbox','github',
+  'yahoo','outlook','steam','discord','spotify','reddit'
+];
+
+function levenshtein(a, b) {
+  const m = a.length, n = b.length;
+  const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      dp[i][j] = a[i-1] === b[j-1]
+        ? dp[i-1][j-1]
+        : 1 + Math.min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]);
+    }
+  }
+  return dp[m][n];
+}
+
+function detectPhishing(hostname) {
+  const findings = [];
+  let riskPoints = 0;
+  const cleanHost = hostname.toLowerCase().replace(/^www\./, '');
+  const labels = cleanHost.split('.');
+  const mainLabel = labels[0];
+
+  // 1. Punycode / IDN
+  if (cleanHost.startsWith('xn--') || cleanHost.includes('.xn--')) {
+    findings.push({
+      id: 'punycode', label: 'IDN / Punycode Detected', value: 'Suspicious',
+      severity: 'high', detail: 'Domain uses internationalized characters (punycode) — possible homograph attack.'
+    });
+    riskPoints += 30;
+  }
+
+  // 2. Non-ASCII
+  if (/[^\x00-\x7F]/.test(hostname)) {
+    findings.push({
+      id: 'unicode_homograph', label: 'Unicode Homograph', value: 'Suspicious',
+      severity: 'high', detail: 'Non-ASCII characters may look like Latin letters.'
+    });
+    riskPoints += 35;
+  }
+
+  // 3. Lookalike / Brand Impersonation
+  for (const brand of BRAND_LIST) {
+    if (mainLabel === brand) continue;
+    if (mainLabel.includes(brand) && mainLabel !== brand) {
+      findings.push({
+        id: 'brand_impersonation', label: `Brand Impersonation: ${brand}`, value: 'Suspicious',
+        severity: 'high', detail: `Domain contains "${brand}" but is not official.`
+      });
+      riskPoints += 35;
+      break;
+    }
+    const dist = levenshtein(mainLabel, brand);
+    if (dist > 0 && dist <= 2 && mainLabel.length >= 4) {
+      findings.push({
+        id: 'lookalike', label: `Lookalike of ${brand}`, value: 'Suspicious',
+        severity: 'high', detail: `"${mainLabel}" is similar to "${brand}" (edit distance ${dist}).`
+      });
+      riskPoints += 30;
+      break;
+    }
+  }
+
+  // 4. Suspicious TLD
+  const suspTLDs = ['tk','ml','ga','cf','gq','xyz','top','click','link','work','date','loan'];
+  const tld = labels[labels.length - 1];
+  if (suspTLDs.includes(tld)) {
+    findings.push({
+      id: 'suspicious_tld', label: 'Suspicious TLD', value: `.${tld}`,
+      severity: 'medium', detail: 'Free or abused TLD commonly used for phishing.'
+    });
+    riskPoints += 15;
+  }
+
+  // 5. Deep subdomain
+  if (labels.length > 4) {
+    findings.push({
+      id: 'deep_subdomain', label: 'Excessive Subdomains', value: `${labels.length} labels`,
+      severity: 'medium', detail: 'Many subdomains may hide the real domain.'
+    });
+    riskPoints += 10;
+  }
+
+  // 6. Excessive hyphens
+  if ((mainLabel.match(/-/g) || []).length >= 3) {
+    findings.push({
+      id: 'hyphens', label: 'Excessive Hyphens', value: 'Suspicious',
+      severity: 'medium', detail: 'Multiple hyphens are common in phishing domains.'
+    });
+    riskPoints += 10;
+  }
+
+  return { findings, riskPoints, isPhishingSuspected: riskPoints >= 30 };
+}
+
+/* ========================================== */
 /* Analyze API                                */
 /* ========================================== */
 app.post('/api/analyze', analyzeLimiter, async (req, res) => {
@@ -289,8 +394,15 @@ app.post('/api/analyze', analyzeLimiter, async (req, res) => {
   }
 
   const sb = await checkSafeBrowsing(formattedUrl);
+  const phishing = detectPhishing(hostname);
 
   let score = 85, status = 'Safe', color = 'green', matrix = [], rawData = {};
+    if (phishing.findings.length > 0) {
+    phishing.findings.forEach(f => matrix.push(f));
+    score = Math.max(0, score - phishing.riskPoints);
+    if (phishing.riskPoints >= 30) { status = 'High Risk'; color = 'red'; }
+    else if (phishing.riskPoints >= 15 && score >= 50) { status = 'Warning'; color = 'amber'; }
+  }
 
   const socialPlatforms = {
     'facebook.com': 'Facebook Page',
@@ -305,18 +417,23 @@ app.post('/api/analyze', analyzeLimiter, async (req, res) => {
 
   let detectedPlatform = null;
   for (const [domain, name] of Object.entries(socialPlatforms)) {
-    if (hostname.includes(domain)) { detectedPlatform = name; break; }
+        if (hostname === domain || hostname.endsWith('.' + domain)) { detectedPlatform = name; break; }
   }
 
   if (!sb.safe) {
     score = 10; status = 'High Risk'; color = 'red';
     matrix.push({ id: 'safebrowsing', label: 'Safe Browsing', value: sb.threat, severity: 'critical', detail: 'Flagged by Google Safe Browsing.' });
-  } else if (detectedPlatform) {
+   } else if (detectedPlatform && phishing.riskPoints === 0) {
     score = 95; status = 'Safe'; color = 'green';
     matrix.push({ id: 'platform', label: 'Platform', value: detectedPlatform, severity: 'safe', detail: 'Verified popular social media platform.' });
     matrix.push({ id: 'ssl', label: 'SSL Certificate', value: 'Valid', severity: 'safe', detail: 'Connection is secure (HTTPS).' });
     matrix.push({ id: 'blacklist', label: 'Blacklist', value: 'Clean', severity: 'safe', detail: 'Not found in any public blacklists.' });
     rawData = { type: detectedPlatform, platform_domain: hostname, safe_browsing: 'Clean' };
+      rawData.phishing = {
+    suspected: phishing.isPhishingSuspected,
+    riskPoints: phishing.riskPoints,
+    findings: phishing.findings.length
+  };
   } else {
     let domainAgeDays = null, registeredDate = null;
 
